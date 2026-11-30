@@ -2,7 +2,8 @@ import axios from 'axios';
 import { analyzeText } from './sentiment';
 
 // Get Base URL from Environment Variables (or fallback)
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+// Varsayılan: aynı kaynaktaki /api (geliştirmede Vite proxy, üretimde Flask)
+const baseURL = import.meta.env.VITE_API_URL || '/api';
 
 // Create Centralized Axios Instance
 const apiClient = axios.create({

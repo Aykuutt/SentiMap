@@ -1,0 +1,16 @@
+{
+  "name": "sentimap",
+  "private": true,
+  "description": "SentiMap: React (Vite) arayüzü + Flask API, tek komutla",
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix frontend run build",
+    "start": "node scripts/start.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

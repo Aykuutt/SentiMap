@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
 from flask_cors import CORS
 from app.models import db
 from app.routes import api_bp
@@ -58,6 +58,9 @@ def create_app():
         if path.startswith('api/'):
             # API istekleri yanlışlıkla buraya düşerse 404 döndürülür
             return {"error": "Not Found"}, 404
+        # dist kökündeki gerçek dosyalar (favicon.svg vb.) olduğu gibi sunulur
+        if path and os.path.exists(dist_dir) and os.path.isfile(os.path.join(dist_dir, path)):
+            return send_from_directory(dist_dir, path)
         return render_template('index.html')
 
     # SQLite üzerinde hızlı local testler ve jürinin kolay çalıştırması için
