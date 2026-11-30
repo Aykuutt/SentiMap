@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from app.models.user import Review, Business
 from app.services.gemini_service import analyze_with_gemini
 from app.services.competitor_analyzer import generate_ranking_report
+from app.services.travel_planner import generate_plan
 from app.services.sentiment import analyze_text, sentiment_terms, tokenize, word_polarity
 
 
@@ -301,3 +302,25 @@ def analyze_competitors_route():
             'status': 'error',
             'message': str(e)
         }), 500
+
+
+@api_bp.route('/travel/plan', methods=['POST'])
+def travel_plan_route():
+    """
+    GezginAsistan: tercihlere göre gezi planı üretir veya mevcut planı sohbet mesajıyla düzenler.
+    Gövde: { preferences: {...}, message?: str, current_plan?: {...}, history?: [{role, text}] }
+    """
+    data = request.json or {}
+    prefs = data.get('preferences') or {}
+    if not prefs.get('city_name'):
+        return jsonify({'status': 'error', 'message': 'Şehir seçilmedi.'}), 400
+    try:
+        plan = generate_plan(
+            prefs,
+            message=(data.get('message') or '').strip(),
+            current_plan=data.get('current_plan'),
+            history=data.get('history') or [],
+        )
+        return jsonify(plan), 200
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': f'Plan oluşturulamadı: {e}'}), 500

@@ -4,7 +4,7 @@ import {
   MessageSquareText, RotateCw, Trophy,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { Badge, Button, Card, EmptyState, SegmentedControl, Skeleton, cx } from './business/ui';
+import { Badge, Button, Card, EmptyState, SegmentedControl, Skeleton, cx } from '../ui/ui';
 import {
   ActionsSection, CompetitorsSection, NAV_ITEMS, OverviewSection, ReviewsSection,
 } from './business/sections';

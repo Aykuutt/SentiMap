@@ -3,8 +3,8 @@ import {
   ArrowRight, Check, CircleAlert, CircleCheck, CircleMinus, KeyRound, ListChecks,
   MessageSquareText, Sparkles, Trophy, TriangleAlert,
 } from 'lucide-react';
-import { Badge, Button, Card, CardHeader, EmptyState, SegmentedControl, Skeleton, Stars, cx } from './ui';
-import { HBarList, POLARITY, SentimentSplitBar } from './charts';
+import { Badge, Button, Card, CardHeader, EmptyState, SegmentedControl, Skeleton, Stars, cx } from '../../ui/ui';
+import { HBarList, POLARITY, SentimentSplitBar } from '../../ui/charts';
 
 const nf = new Intl.NumberFormat('tr-TR');
 const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

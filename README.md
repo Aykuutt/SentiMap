@@ -4,6 +4,11 @@ B2C (müşteriler) için harita tabanlı yorumlama platformu ve B2B (işletmeler
 
 **Teknolojiler:** React (Vite) · TailwindCSS · Python (Flask) · Google Places API · Google Gemini
 
+- **İşletme paneli:** Yorum duygu analizi, anahtar kelimeler, rakip karşılaştırması ve aksiyon planı.
+- **Gezgin paneli:**
+  - *Gezi Planla* (GezginAsistan): 4 adımlı tercih anketi, 3 alternatif rota, rota haritası ve planı sohbetle düzenleme.
+  - *Mekan Keşfet*: Yakındaki mekanların müşteri yorumlarının özeti.
+
 ## Hızlı başlangıç
 
 Gereksinimler: **Node.js 18+** ve **Python 3.11+**

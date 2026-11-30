@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useJsApiLoader } from '@react-google-maps/api';
 import { api } from './services/api';
 import { AuthView } from './views/AuthView';
-import { CustomerMapView } from './views/CustomerMapView';
+import { CustomerPanel } from './views/customer/CustomerPanel';
 import { BusinessDashboard } from './views/BusinessDashboard';
 import { LogOut, ArrowLeftRight } from 'lucide-react';
 
@@ -40,11 +40,8 @@ export const App = () => {
   const isBusiness = Boolean(currentUser) && activePortal === 'business';
 
   return (
-    // İşletme paneli sistem görünümünü (açık/koyu) takip eder; giriş ve müşteri ekranları koyu kalır
-    <div
-      className={`ui relative flex min-h-screen flex-col overflow-x-hidden ${isBusiness ? 'bg-canvas' : 'bg-transparent'}`}
-      data-theme={isBusiness ? undefined : 'dark'}
-    >
+    // Tüm uygulama sistem görünümünü (açık/koyu) takip eder
+    <div className="ui relative flex min-h-screen flex-col overflow-x-hidden bg-canvas">
       <header className="chrome sticky top-0 z-40 w-full border-b border-separator">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
           <div className="flex items-center gap-2.5">
@@ -55,10 +52,10 @@ export const App = () => {
               S
             </div>
             <span className="text-[17px] font-semibold tracking-[-0.02em] text-label">SentiMap</span>
-            {isBusiness && (
+            {currentUser && (
               <span className="hidden text-[15px] text-label-2 sm:inline">
                 <span className="mx-1.5 text-label-3" aria-hidden="true">/</span>
-                İşletme
+                {isBusiness ? 'İşletme' : 'Gezgin'}
               </span>
             )}
           </div>
@@ -72,13 +69,13 @@ export const App = () => {
                 title="Demo: portallar arasında geçiş"
               >
                 <ArrowLeftRight size={14} strokeWidth={2} aria-hidden="true" />
-                <span>{activePortal === 'customer' ? 'İşletme görünümü' : 'Müşteri görünümü'}</span>
+                <span>{activePortal === 'customer' ? 'İşletme görünümü' : 'Gezgin görünümü'}</span>
               </button>
 
               <div className="hidden px-2 text-right md:block">
                 <p className="text-[13px] font-medium leading-tight text-label">{currentUser.name}</p>
                 <p className="text-[11px] leading-tight text-label-2">
-                  {currentUser.role === 'business' ? 'İşletme yetkilisi' : 'Müşteri'}
+                  {currentUser.role === 'business' ? 'İşletme yetkilisi' : 'Gezgin'}
                 </p>
               </div>
 
@@ -102,7 +99,7 @@ export const App = () => {
         ) : isBusiness ? (
           <BusinessDashboard currentUser={currentUser} isLoaded={isLoaded} onLogout={handleLogout} />
         ) : (
-          <CustomerMapView isLoaded={isLoaded} />
+          <CustomerPanel currentUser={currentUser} isLoaded={isLoaded} />
         )}
       </main>
 

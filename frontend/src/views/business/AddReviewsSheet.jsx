@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { Button } from './ui';
+import { Button } from '../../ui/ui';
 
 // "5 | Harika bir yer" -> { rating: 5, text: 'Harika bir yer' }; puan isteğe bağlı
 export const parseReviewLines = (raw) =>

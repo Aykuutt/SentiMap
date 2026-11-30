@@ -44,9 +44,7 @@ const fallbackSentimentAnalysis = (reviews, name, category, competitors = []) =>
 
   const analyzed = reviews.map(rev => {
     let { score } = analyzeText(rev.text || '');
-    let label = 'neutral';
-
-    
+    let label;
     // Puan ile metin çok çelişiyorsa kalibre et (backend ile aynı kural)
     if (rev.rating >= 4 && score < 50) score = Math.round((score + rev.rating * 20) / 2);
     else if (rev.rating <= 2 && score > 50) score = Math.round((score + rev.rating * 20) / 2);
@@ -109,49 +107,23 @@ export const api = {
   // ----------------------------------------------------
   // AUTH SERVICES
   // ----------------------------------------------------
-  login: async (credentials) => {
-    try {
-      const response = await apiClient.post('/auth/login', credentials);
-      return response.data;
-    } catch (error) {
-      console.warn('Backend Auth login unavailable, generating local session...');
-      const { email, role, businessId, businessName, businessCategory } = credentials;
-      if (email || businessId) {
-        const user = {
-          id: role === 'business' ? 'user_b2b' : 'user_b2c',
-          name: role === 'business' ? `${email?.split('@')[0] || 'Yönetici'} (${businessName || 'İşletme'})` : 'Can Demir',
-          email: email || 'demo@sentimap.io',
-          role: role || 'customer',
-          businessId: businessId || null,
-          businessName: businessName || null,
-          businessCategory: businessCategory || null
-        };
-        const token = 'mock_jwt_token_sentimap_' + user.id;
-        localStorage.setItem('sentimap_token', token);
-        localStorage.setItem('sentimap_user', JSON.stringify(user));
-        return { success: true, user, token };
-      }
-      throw new Error('Giriş bilgileri geçersiz.');
-    }
-  },
-
-  register: async (userData) => {
-    try {
-      const response = await apiClient.post('/auth/register', userData);
-      return response.data;
-    } catch (error) {
-      const user = {
-        id: 'user_' + Math.random().toString(36).substring(2, 9),
-        name: userData.name,
-        email: userData.email,
-        role: userData.role || 'customer',
-        businessId: null
-      };
-      const token = 'mock_jwt_token_sentimap_' + user.id;
-      localStorage.setItem('sentimap_token', token);
-      localStorage.setItem('sentimap_user', JSON.stringify(user));
-      return { success: true, user, token };
-    }
+  // Backend'de henüz hesap sistemi yok: oturum yalnızca bu cihazda (localStorage) tutulur.
+  // Gerçek kimlik doğrulama eklendiğinde bu fonksiyon /api/auth/login'e bağlanmalıdır.
+  login: async ({ role = 'customer', name, email, businessId, businessName, businessCategory }) => {
+    const isBusiness = role === 'business';
+    if (isBusiness ? !businessName : !name?.trim()) throw new Error('Giriş bilgileri eksik.');
+    const user = {
+      id: isBusiness ? `biz_${businessId || 'manual'}` : `user_${Date.now().toString(36)}`,
+      name: isBusiness ? businessName : name.trim(),
+      email: email?.trim() || null,
+      role,
+      businessId: isBusiness ? businessId || 'manual-business' : null,
+      businessName: isBusiness ? businessName : null,
+      businessCategory: isBusiness ? businessCategory || 'Restoran' : null,
+    };
+    localStorage.setItem('sentimap_token', `local_session_${user.id}`);
+    localStorage.setItem('sentimap_user', JSON.stringify(user));
+    return { success: true, user };
   },
 
   logout: () => {
@@ -172,7 +144,7 @@ export const api = {
     try {
       const response = await apiClient.get(`/businesses/${businessId}/analysis`);
       return response.data;
-    } catch (error) {
+    } catch {
       console.warn('Backend analysis offline or not found, falling back to mock...');
       // Fallback in case DB is empty or backend is offline
       return {
@@ -197,11 +169,21 @@ export const api = {
         competitors
       });
       return response.data;
-    } catch (error) {
+    } catch {
       console.warn('Flask Backend Sentiment service offline, utilizing High-Fidelity client-side parsing...');
       // Execute robust client-side sentiment calculation as a fail-safe
       return fallbackSentimentAnalysis(reviews, name, category, competitors);
     }
+  },
+
+  // GezginAsistan: gezi planı oluşturma / sohbetle düzenleme (Gemini yanıtı uzun sürebilir)
+  planTrip: async ({ preferences, message, currentPlan, history }) => {
+    const response = await apiClient.post(
+      '/travel/plan',
+      { preferences, message, current_plan: currentPlan, history },
+      { timeout: 90000 }
+    );
+    return response.data;
   },
 
   analyzeCompetitors: async (placeId, name, rating, lat, lng, category) => {
