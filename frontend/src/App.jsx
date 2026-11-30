@@ -1,138 +1,114 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useJsApiLoader } from '@react-google-maps/api';
 import { api } from './services/api';
 import { AuthView } from './views/AuthView';
 import { CustomerMapView } from './views/CustomerMapView';
 import { BusinessDashboard } from './views/BusinessDashboard';
-import { Sparkles, MapPin, BarChart3, LogOut, ArrowLeftRight, Compass } from 'lucide-react';
+import { LogOut, ArrowLeftRight } from 'lucide-react';
+
+const GOOGLE_LIBRARIES = ['places'];
 
 export const App = () => {
-  const [currentUser, setCurrentUser] = useState(null);
-  const [activePortal, setActivePortal] = useState(''); // 'customer' or 'business'
-  const [loading, setLoading] = useState(true);
+  // Oturum localStorage'dan senkron okunur: ilk karede doğru ekran çizilir
+  const [currentUser, setCurrentUser] = useState(() => api.getCurrentUser());
+  const [activePortal, setActivePortal] = useState(() => api.getCurrentUser()?.role || ''); // 'customer' | 'business'
 
   const apiKey = import.meta.env.VITE_MAPS_API_KEY || '';
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: apiKey,
-    libraries: ['places'],
-    language: 'tr'
+    libraries: GOOGLE_LIBRARIES,
+    language: 'tr',
   });
 
-  // Sync session on mount
-  useEffect(() => {
-    const user = api.getCurrentUser();
-    if (user) {
-      setCurrentUser(user);
-      setActivePortal(user.role);
-    }
-    setLoading(false);
-  }, []);
-
-  // Handle Auth success
   const handleAuthSuccess = (user) => {
     setCurrentUser(user);
     setActivePortal(user.role);
   };
 
-  // Handle Logout
   const handleLogout = async () => {
     await api.logout();
     setCurrentUser(null);
     setActivePortal('');
   };
 
-  // Demo bypass: Toggle between portals seamlessly (Hackathon feature!)
+  // Demo: iki portal arasında hızlı geçiş
   const handleDemoPortalToggle = () => {
-    const nextPortal = activePortal === 'customer' ? 'business' : 'customer';
-    setActivePortal(nextPortal);
+    setActivePortal((p) => (p === 'customer' ? 'business' : 'customer'));
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-cyber-bg flex items-center justify-center">
-        <div className="relative flex items-center justify-center">
-          <div className="w-16 h-16 border-t-2 border-r-2 border-cyber-accent rounded-full animate-spin" />
-          <Compass className="absolute text-cyber-accent animate-pulse" size={24} />
-        </div>
-      </div>
-    );
-  }
+  const isBusiness = Boolean(currentUser) && activePortal === 'business';
 
   return (
-    <div className="min-h-screen bg-cyber-bg text-cyber-text relative flex flex-col font-sans overflow-x-hidden">
-      
-      {/* Dynamic Top Grid Glows */}
-      <div className="absolute top-0 left-0 md:left-1/4 w-full md:w-[500px] h-[150px] bg-cyber-primary/5 rounded-full blur-3xl pointer-events-none z-0" />
-      <div className="absolute top-0 right-0 md:right-1/4 w-full md:w-[500px] h-[150px] bg-cyber-accent/5 rounded-full blur-3xl pointer-events-none z-0" />
-
-      {/* Premium Header */}
-      <header className="sticky top-0 z-40 w-full glass-panel border-b border-slate-900 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          {/* Brand Logo */}
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyber-primary to-cyber-accent flex items-center justify-center text-slate-950 font-black shadow-[0_0_12px_rgba(6,182,212,0.4)]">
+    // İşletme paneli sistem görünümünü (açık/koyu) takip eder; giriş ve müşteri ekranları koyu kalır
+    <div
+      className={`ui relative flex min-h-screen flex-col overflow-x-hidden ${isBusiness ? 'bg-canvas' : 'bg-transparent'}`}
+      data-theme={isBusiness ? undefined : 'dark'}
+    >
+      <header className="chrome sticky top-0 z-40 w-full border-b border-separator">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-tint text-[14px] font-bold text-on-tint"
+              aria-hidden="true"
+            >
               S
             </div>
-            <span className="font-extrabold text-sm md:text-base tracking-widest text-slate-100">
-              SENTI<span className="text-gradient-cyan-violet">MAP</span>
-            </span>
+            <span className="text-[17px] font-semibold tracking-[-0.02em] text-label">SentiMap</span>
+            {isBusiness && (
+              <span className="hidden text-[15px] text-label-2 sm:inline">
+                <span className="mx-1.5 text-label-3" aria-hidden="true">/</span>
+                İşletme
+              </span>
+            )}
           </div>
 
-          {/* User Status and Demo Toggle Deck */}
           {currentUser && (
-            <div className="flex items-center gap-3 md:gap-5">
-              {/* Demo Portal Switcher (Extremely powerful for hackathon jury evaluation!) */}
+            <div className="flex items-center gap-1 md:gap-2">
               <button
+                type="button"
                 onClick={handleDemoPortalToggle}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyber-accent/30 bg-cyber-accent/5 hover:bg-cyber-accent/15 text-cyber-accent text-[10px] md:text-xs font-bold transition-all duration-300 shadow-lg shadow-cyber-accent/5"
-                title="Görünüm Değiştir (Jüri Hızlı Test Düğmesi)"
+                className="press flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-tint hover:bg-control"
+                title="Demo: portallar arasında geçiş"
               >
-                <ArrowLeftRight size={13} />
-                <span className="hidden sm:inline">Portalı Değiştir:</span>
-                <span className="capitalize">{activePortal === 'customer' ? 'İşletme (B2B)' : 'Müşteri (B2C)'}</span>
+                <ArrowLeftRight size={14} strokeWidth={2} aria-hidden="true" />
+                <span>{activePortal === 'customer' ? 'İşletme görünümü' : 'Müşteri görünümü'}</span>
               </button>
 
-              {/* User details */}
-              <div className="hidden md:flex flex-col text-right">
-                <span className="text-xs font-bold text-slate-200">{currentUser.name}</span>
-                <span className="text-[9px] text-cyber-muted font-semibold uppercase tracking-wider">
-                  {currentUser.role === 'business' ? 'İşletme Yetkilisi' : 'Tüketici / Müşteri'}
-                </span>
+              <div className="hidden px-2 text-right md:block">
+                <p className="text-[13px] font-medium leading-tight text-label">{currentUser.name}</p>
+                <p className="text-[11px] leading-tight text-label-2">
+                  {currentUser.role === 'business' ? 'İşletme yetkilisi' : 'Müşteri'}
+                </p>
               </div>
 
-              {/* Logout button */}
               <button
+                type="button"
                 onClick={handleLogout}
-                className="p-2 rounded-xl border border-slate-800/80 bg-slate-950 hover:bg-cyber-danger/10 hover:border-cyber-danger/30 text-slate-400 hover:text-cyber-danger transition-all duration-300 focus:outline-none"
-                title="Güvenli Çıkış"
+                className="press flex h-8 w-8 items-center justify-center rounded-full text-label-2 hover:bg-control hover:text-label"
+                aria-label="Çıkış yap"
+                title="Çıkış yap"
               >
-                <LogOut size={14} />
+                <LogOut size={16} strokeWidth={2} />
               </button>
             </div>
           )}
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full relative z-10 flex flex-col">
+      <main className="relative z-10 flex w-full flex-1 flex-col">
         {!currentUser ? (
           <AuthView onAuthSuccess={handleAuthSuccess} isLoaded={isLoaded} />
-        ) : activePortal === 'business' ? (
+        ) : isBusiness ? (
           <BusinessDashboard currentUser={currentUser} isLoaded={isLoaded} onLogout={handleLogout} />
         ) : (
           <CustomerMapView isLoaded={isLoaded} />
         )}
       </main>
 
-      {/* Premium Footer */}
-      <footer className="w-full py-4 border-t border-slate-900/60 bg-slate-950/20 text-center relative z-10">
-        <p className="text-[10px] text-cyber-muted uppercase tracking-widest font-semibold flex items-center justify-center gap-1.5">
-          <Sparkles size={11} className="text-cyber-accent animate-pulse" />
-          Sentimap Hackathon © 2026 • React + Flask Monolitik Arayüzü
-        </p>
+      <footer className="relative z-10 w-full border-t border-separator py-5 text-center">
+        <p className="text-[12px] text-label-3">SentiMap · 2026</p>
       </footer>
-
     </div>
   );
 };

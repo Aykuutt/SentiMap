@@ -1,9 +1,9 @@
 from flask import Blueprint, jsonify, request
-import random
 from datetime import datetime, timedelta
 from app.models.user import Review, Business
 from app.services.gemini_service import analyze_with_gemini
 from app.services.competitor_analyzer import generate_ranking_report
+from app.services.sentiment import analyze_text, sentiment_terms, tokenize, word_polarity
 
 
 # API Blueprint tanımı. Tüm API rotaları bu Blueprint altına eklenecektir.
@@ -18,60 +18,6 @@ def health_check():
         'message': 'Sentimap API is healthy and active!',
         'service': 'Flask Backend skeleton'
     }), 200
-
-# Türkçe ve İngilizce duygu analiz sözlüğü (Lexicon)
-POSITIVE_WORDS = {
-    'harika', 'lezzetli', 'mükemmel', 'güzel', 'hızlı', 'taze', 'temiz', 'kaliteli', 
-    'beğendim', 'sevdik', 'iyi', 'tavsiye', 'bayıldım', 'efsane', 'başarılı', 'dostu',
-    'nazik', 'güler yüzlü', 'harikaydı', 'leziz', 'muazzam', 'şahane', 'huzurlu', 'sessiz',
-    'great', 'delicious', 'perfect', 'good', 'fast', 'fresh', 'clean', 'friendly', 'love',
-    'excellent', 'amazing', 'nice', 'best', 'awesome'
-}
-
-NEGATIVE_WORDS = {
-    'kötü', 'yavaş', 'rezalet', 'çiğ', 'geç', 'ıslak', 'soğuk', 'kaba', 'ilgisiz', 
-    'pahalı', 'az', 'küçük', 'beğenmedim', 'lezzetsiz', 'kirli', 'berbat', 'dar', 'bekledik',
-    'çiğ', 'soğumuş', 'kötüydü', 'kurye', 'pahalıydı', 'rezalet', 'tavsiye etmiyorum',
-    'bad', 'slow', 'terrible', 'raw', 'late', 'wet', 'cold', 'rude', 'expensive',
-    'dirty', 'worst', 'horrible', 'disappointed', 'poor'
-}
-
-def analyze_text(text):
-    """
-    Basit ve son derece kararlı çalışan Türkçe/İngilizce Kelime Bazlı Duygu Analizcisi (Lexicon-based Sentiment Analyzer).
-    0-100 arası bir skor ve 'positive', 'neutral', 'negative' etiketleri döner.
-    """
-    if not text:
-        return 50, 'neutral'
-    
-    text_lower = text.lower()
-    pos_count = 0
-    neg_count = 0
-    
-    for word in POSITIVE_WORDS:
-        if word in text_lower:
-            pos_count += 1
-            
-    for word in NEGATIVE_WORDS:
-        if word in text_lower:
-            neg_count += 1
-            
-    total = pos_count + neg_count
-    if total == 0:
-        return 50, 'neutral' # Nötr
-        
-    # Skorlama mantığı: Pozitif oranı yüzdelik skora dönüştürülür
-    pos_ratio = pos_count / total
-    score = int(pos_ratio * 100)
-    
-    if score > 60:
-        label = 'positive'
-    elif score < 40:
-        label = 'negative'
-    else:
-        label = 'neutral'
-        
-    return score, label
 
 def generate_ai_suggestions(sentiment_label, score, category="General"):
     """
@@ -134,37 +80,34 @@ def extract_keywords(reviews_text_list):
         'here', 'there', 'be', 'been', 'from', 'by'
     }
     
-    word_counts = {}
-    word_types = {}
-    
+    polar_counts = {}
+    polar_types = {}
+    other_counts = {}
+
     for text in reviews_text_list:
-        if not text:
-            continue
-        words = text.lower().replace(',', ' ').replace('.', ' ').replace('!', ' ').split()
-        for word in words:
-            word = word.strip()
-            if len(word) < 4 or word in STOP_WORDS:
+        # Duygu taşıyan ifadeler (köke indirgenmiş, olumsuzluk dahil)
+        for term, polarity in sentiment_terms(text):
+            polar_counts[term] = polar_counts.get(term, 0) + 1
+            polar_types[term] = 'positive' if polarity > 0 else 'negative'
+        # Konu kelimeleri (yemek, servis, fiyat...) nötr olarak
+        for word in tokenize(text):
+            if len(word) < 4 or word in STOP_WORDS or word_polarity(word) or word.startswith(('değil', 'degil')):
                 continue
-            word_counts[word] = word_counts.get(word, 0) + 1
-            # Kelime tipini belirle
-            if word in POSITIVE_WORDS:
-                word_types[word] = 'positive'
-            elif word in NEGATIVE_WORDS:
-                word_types[word] = 'negative'
-            else:
-                word_types[word] = 'neutral'
-    
-    # Frekansa göre sırala ve top 8 al
-    sorted_words = sorted(word_counts.items(), key=lambda x: x[1], reverse=True)[:8]
-    
+            other_counts[word] = other_counts.get(word, 0) + 1
+
+    # Önce duygu ifadeleri (en fazla 8), ardından sık geçen konu kelimeleri (toplam 10)
+    polar = sorted(polar_counts.items(), key=lambda x: -x[1])[:8]
+    others = [(w, c) for w, c in sorted(other_counts.items(), key=lambda x: -x[1]) if c > 1][:max(0, 10 - len(polar))]
+
     keywords = []
-    for word, count in sorted_words:
+    for word, count in polar + others:
         keywords.append({
-            'word': word.capitalize(),
+            'word': word[:1].replace('i', 'İ').upper() + word[1:],
             'count': count,
-            'type': word_types.get(word, 'neutral')
+            'type': polar_types.get(word, 'neutral')
         })
-    
+    keywords.sort(key=lambda k: -k['count'])
+
     return keywords
 
 @api_bp.route('/analyze', methods=['POST'])
@@ -194,9 +137,7 @@ def analyze_reviews():
         for rev in reviews:
             comment_text = rev.get('text', '') or ''
             author = rev.get('author_name', 'Misafir') or 'Misafir'
-            rating = rev.get('rating')
-            if rating is None:
-                rating = 3
+            rating = rev.get('rating')  # Elle eklenen yorumlarda puan olmayabilir (None)
                 
             time_str = rev.get('relative_time_description', 'Yakın zamanda') or 'Yakın zamanda'
             
@@ -204,15 +145,13 @@ def analyze_reviews():
             score, label = analyze_text(comment_text)
             
             # Eğer kullanıcının verdiği rating çok netse analizi kalibre et
-            try:
+            if rating is not None:
                 if rating >= 4 and score < 50:
                     score = int((score + rating * 20) / 2)
                     label = 'positive' if score > 55 else 'neutral'
                 elif rating <= 2 and score > 50:
                     score = int((score + rating * 20) / 2)
                     label = 'negative' if score < 45 else 'neutral'
-            except Exception:
-                pass # ignore calibration errors
                 
             total_score += score
             
@@ -245,18 +184,16 @@ def analyze_reviews():
         all_review_texts = [rev.get('text', '') for rev in reviews if rev.get('text')]
         keywords = extract_keywords(all_review_texts)
             
-        # Rakip analizi verilerini dinamik simüle et veya frontend'den geleni kullan
-        if competitors_data:
-            competitors = [{'name': c.get('name'), 'score': int(c.get('rating', 3) * 20)} for c in competitors_data]
-        else:
-            competitors = [
-                {'name': f'{category} Dünyası', 'score': max(30, min(100, avg_score + random.randint(-15, 10)))},
-                {'name': f'Karaköy {category} Evi', 'score': max(30, min(100, avg_score + random.randint(-10, 15)))}
-            ]
-            
+        # Rakip verisi yalnızca gerçekten gönderildiyse kullanılır; uydurma rakip üretilmez.
+        competitors = [
+            {'name': c.get('name'), 'score': int((c.get('rating') or 0) * 20)}
+            for c in competitors_data if c.get('name')
+        ]
+
         # Gemini AI ile gelişmiş analiz dene
         ai_result = analyze_with_gemini(analyzed_reviews, business_name, category, competitors_data)
         
+        suggestions_source = 'gemini' if ai_result else 'rules'
         if ai_result:
             # Gemini başarılı olduysa sonuçları oradan al
             suggestions = ai_result.get('suggestions', generate_ai_suggestions(overall_label, avg_score, category))
@@ -285,6 +222,7 @@ def analyze_reviews():
         'keywords': keywords,
         'analyzed_reviews': analyzed_reviews,
         'suggestions': suggestions,
+        'suggestions_source': suggestions_source,
         'competitors': competitors
     }), 200
 
@@ -355,6 +293,8 @@ def analyze_competitors_route():
         report = generate_ranking_report(
             target_place_id, target_name, target_rating, lat, lng, category
         )
+        if report.get('status') != 'success':
+            return jsonify(report), 503
         return jsonify(report), 200
     except Exception as e:
         return jsonify({

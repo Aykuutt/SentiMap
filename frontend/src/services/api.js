@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { analyzeText } from './sentiment';
 
 // Get Base URL from Environment Variables (or fallback)
 const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
@@ -35,35 +36,20 @@ apiClient.interceptors.response.use(
 
 // LOCAL FALLBACK ANALYSER (If Backend is Offline during Jury Evaluation)
 const fallbackSentimentAnalysis = (reviews, name, category, competitors = []) => {
-  const positiveWords = ['harika', 'lezzetli', 'mükemmel', 'güzel', 'hızlı', 'taze', 'temiz', 'kaliteli', 'beğendim', 'sevdik', 'iyi', 'tavsiye', 'bayıldım', 'efsane', 'başarılı', 'great', 'delicious', 'perfect', 'good', 'friendly'];
-  const negativeWords = ['kötü', 'yavaş', 'rezalet', 'çiğ', 'geç', 'ıslak', 'soğuk', 'kaba', 'ilgisiz', 'pahalı', 'az', 'küçük', 'beğenmedim', 'lezzetsiz', 'bad', 'slow', 'terrible', 'late'];
-
   let totalScore = 0;
   let posCount = 0;
   let negCount = 0;
   let neuCount = 0;
 
   const analyzed = reviews.map(rev => {
-    const text = (rev.text || '').toLowerCase();
-    let pos = 0, neg = 0;
-    
-    positiveWords.forEach(w => { if (text.includes(w)) pos++; });
-    negativeWords.forEach(w => { if (text.includes(w)) neg++; });
-    
-    let score = 50;
+    let { score } = analyzeText(rev.text || '');
     let label = 'neutral';
+
     
-    if (pos + neg > 0) {
-      score = Math.round((pos / (pos + neg)) * 100);
-    }
-    
-    // Calibrate with rating
-    if (rev.rating >= 4) {
-      score = Math.round((score + rev.rating * 20) / 2);
-    } else if (rev.rating <= 2) {
-      score = Math.round((score + rev.rating * 20) / 2);
-    }
-    
+    // Puan ile metin çok çelişiyorsa kalibre et (backend ile aynı kural)
+    if (rev.rating >= 4 && score < 50) score = Math.round((score + rev.rating * 20) / 2);
+    else if (rev.rating <= 2 && score > 50) score = Math.round((score + rev.rating * 20) / 2);
+
     if (score > 60) {
       label = 'positive';
       posCount++;
@@ -79,7 +65,7 @@ const fallbackSentimentAnalysis = (reviews, name, category, competitors = []) =>
     return {
       author: rev.author_name || 'Misafir',
       comment: rev.text || '',
-      rating: rev.rating || 3,
+      rating: rev.rating ?? null,
       time: rev.relative_time_description || 'Yakın zamanda',
       sentiment_score: score,
       sentiment_label: label
@@ -111,10 +97,9 @@ const fallbackSentimentAnalysis = (reviews, name, category, competitors = []) =>
     distribution: { positive: posCount, negative: negCount, neutral: neuCount, total: reviews.length },
     analyzed_reviews: analyzed,
     suggestions,
-    competitors: competitors.length > 0 ? competitors.map(c => ({ name: c.name, score: c.rating * 20 })) : [
-      { name: `${category} Dünyası`, score: Math.max(30, Math.min(100, avgScore + 8)) },
-      { name: `Karaköy ${category} Evi`, score: Math.max(30, Math.min(100, avgScore - 6)) }
-    ]
+    suggestions_source: 'rules',
+    keywords: [],
+    competitors: competitors.map(c => ({ name: c.name, score: Math.round((c.rating || 0) * 20) }))
   };
 };
 
@@ -129,7 +114,7 @@ export const api = {
       return response.data;
     } catch (error) {
       console.warn('Backend Auth login unavailable, generating local session...');
-      const { email, password, role, businessId, businessName } = credentials;
+      const { email, role, businessId, businessName, businessCategory } = credentials;
       if (email || businessId) {
         const user = {
           id: role === 'business' ? 'user_b2b' : 'user_b2c',
@@ -137,7 +122,8 @@ export const api = {
           email: email || 'demo@sentimap.io',
           role: role || 'customer',
           businessId: businessId || null,
-          businessName: businessName || null
+          businessName: businessName || null,
+          businessCategory: businessCategory || null
         };
         const token = 'mock_jwt_token_sentimap_' + user.id;
         localStorage.setItem('sentimap_token', token);

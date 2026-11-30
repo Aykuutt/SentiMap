@@ -189,7 +189,7 @@ def generate_ranking_report(target_place_id, target_name, target_rating, lat, ln
     maps_api_key = os.environ.get('VITE_MAPS_API_KEY') or os.environ.get('GOOGLE_MAPS_API_KEY')
     
     if not maps_api_key:
-        return {"error": "Google Maps API Key eksik."}
+        return {"status": "error", "message": "Rakip analizi için Google Maps API anahtarı tanımlı değil."}
         
     # 1. Hedef işletme (bizim işletmemiz) analiz ediliyor
     target_reviews = fetch_place_reviews(target_place_id, maps_api_key)
@@ -200,7 +200,7 @@ def generate_ranking_report(target_place_id, target_name, target_rating, lat, ln
     # Kendi işletmemizi listeye ekle
     businesses.append({
         'id': target_place_id,
-        'name': target_name + " (Senin İşletmen)",
+        'name': target_name,
         'rating': target_rating,
         'pros': target_analysis.get('pros', []),
         'cons': target_analysis.get('cons', []),
