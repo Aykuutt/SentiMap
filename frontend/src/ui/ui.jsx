@@ -9,9 +9,10 @@ export const Card = ({ className, children, as: Tag = 'section', ...rest }) => (
   </Tag>
 );
 
-export const CardHeader = ({ title, subtitle, accessory }) => (
+export const CardHeader = ({ title, subtitle, accessory, icon, color = 'blue' }) => (
   <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
-    <div className="min-w-0">
+    {icon && <IconTile icon={icon} color={color} size={30} className="mt-0.5" />}
+    <div className="min-w-0 flex-1">
       <h2 className="headline text-label">{title}</h2>
       {subtitle && <p className="mt-0.5 text-[13px] leading-snug text-label-2">{subtitle}</p>}
     </div>
@@ -143,9 +144,10 @@ export const Badge = ({ tone = 'neutral', icon: Icon, children, className }) => 
 
 export const Skeleton = ({ className }) => <div className={cx('skeleton', className)} aria-hidden="true" />;
 
-export const EmptyState = ({ icon: Icon, title, children, action }) => (
+export const EmptyState = ({ icon: Icon, color, title, children, action }) => (
   <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-    {Icon && (
+    {Icon && color && <IconTile icon={Icon} color={color} size={52} className="mb-4" />}
+    {Icon && !color && (
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-control text-label-2">
         <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
       </div>
@@ -264,3 +266,27 @@ export const Sheet = ({ title, onClose, children, footer, labelledBy = 'sheet-ti
     </div>
   );
 };
+
+/**
+ * Apple Ayarlar tarzı renkli ikon kutusu.
+ * color: blue | green | orange | red | pink | purple | indigo | teal | brown | yellow | gray
+ */
+export const IconTile = ({ icon: Icon, color = 'blue', size = 28, className }) => (
+  <span
+    className={cx('icon-tile', className)}
+    style={{ '--tile': `var(--sys-${color})`, width: size, height: size, borderRadius: Math.round(size * 0.27) }}
+    aria-hidden="true"
+  >
+    <Icon size={Math.round(size * 0.58)} strokeWidth={2.1} />
+  </span>
+);
+
+/** Renkli başlık kartı. a / b: iki ışık lekesinin sistem rengi. */
+export const HeroCard = ({ a = 'blue', b = 'purple', className, children }) => (
+  <section
+    className={cx('card hero-surface overflow-hidden', className)}
+    style={{ '--hero-a': `var(--sys-${a})`, '--hero-b': `var(--sys-${b})` }}
+  >
+    {children}
+  </section>
+);

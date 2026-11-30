@@ -6,28 +6,8 @@ Anahtar yoksa ya da Gemini başarısız olursa açıkça "örnek" olarak işaret
 genel bir plan döner (gerçek mekan bilgisi gibi sunulmaz).
 """
 import json
-import os
 
-import google.generativeai as genai
-
-MODEL_NAME = 'gemini-2.5-flash'
-
-_model = None
-
-
-def _get_model():
-    """Gemini modelini ilk kullanımda oluşturur (anahtar yoksa None)."""
-    global _model
-    api_key = os.environ.get('GEMINI_API_KEY')
-    if not api_key:
-        return None
-    if _model is None:
-        genai.configure(api_key=api_key)
-        _model = genai.GenerativeModel(
-            MODEL_NAME,
-            generation_config=genai.GenerationConfig(response_mime_type='application/json'),
-        )
-    return _model
+from app.services import ai_client
 
 
 def _join(value):
@@ -179,11 +159,9 @@ def generate_plan(prefs, message='', current_plan=None, history=None):
     current_plan verilip Gemini yoksa plan değiştirilmez, kullanıcıya nedenini söyleyen mesaj döner.
     """
     city = prefs.get('city_name') or 'İstanbul'
-    model = _get_model()
-    if model:
+    if ai_client.is_configured():
         try:
-            response = model.generate_content(build_prompt(prefs, message, current_plan, history))
-            plan = normalize_plan(json.loads(response.text), city)
+            plan = normalize_plan(ai_client.generate_json(build_prompt(prefs, message, current_plan, history)), city)
             if plan['route_options']:
                 plan['source'] = 'gemini'
                 return plan

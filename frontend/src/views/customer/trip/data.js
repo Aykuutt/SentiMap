@@ -1,4 +1,7 @@
 // GezginAsistan seçenekleri ve 81 il (gezgin-asistan projesinden taşındı, sadeleştirildi)
+import {
+  Landmark, Moon, Mountain, Palette, ShoppingBag, Sparkles, Trees, UtensilsCrossed, Coffee, Waves,
+} from 'lucide-react';
 
 // [il adı, enlem, boylam]
 export const PROVINCES = [
@@ -86,6 +89,46 @@ export const PROVINCES = [
 ].map(([name, lat, lng]) => ({ name, lat, lng }));
 
 export const POPULAR_CITIES = ['İstanbul', 'İzmir', 'Ankara', 'Antalya', 'Nevşehir', 'Mardin', 'Trabzon', 'Gaziantep', 'Muğla', 'Bursa'];
+
+// Kartpostal renkleri ve kısa tanım (popüler şehirler için)
+export const CITY_CARDS = {
+  İstanbul: { a: 'blue', b: 'purple', tagline: 'Boğaz ve tarihi yarımada' },
+  İzmir: { a: 'teal', b: 'blue', tagline: 'Kordon ve Ege esintisi' },
+  Ankara: { a: 'indigo', b: 'gray', tagline: 'Müzeler ve başkent' },
+  Antalya: { a: 'orange', b: 'teal', tagline: 'Kaleiçi ve sahiller' },
+  Nevşehir: { a: 'pink', b: 'orange', tagline: 'Kapadokya vadileri' },
+  Mardin: { a: 'brown', b: 'orange', tagline: 'Taş evler, Mezopotamya' },
+  Trabzon: { a: 'green', b: 'teal', tagline: 'Yaylalar ve Sümela' },
+  Gaziantep: { a: 'red', b: 'orange', tagline: 'Gastronomi başkenti' },
+  Muğla: { a: 'blue', b: 'green', tagline: 'Koylar ve antik kentler' },
+  Bursa: { a: 'green', b: 'indigo', tagline: 'Uludağ ve Osmanlı mirası' },
+};
+
+const HUES = ['blue', 'purple', 'teal', 'orange', 'pink', 'green', 'indigo', 'red'];
+// Popüler olmayan şehirler için ada göre sabit bir renk çifti
+export const cityColors = (name = '') => {
+  if (CITY_CARDS[name]) return CITY_CARDS[name];
+  const h = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return { a: HUES[h % HUES.length], b: HUES[(h + 3) % HUES.length] };
+};
+
+// Durak kategorisi -> ikon ve renk (model serbest metin döndürebilir; anahtar kelimeyle eşleşir)
+const CATEGORY_STYLES = [
+  { keys: ['tarih', 'müze', 'saray', 'cami', 'kale', 'antik'], icon: Landmark, color: 'brown' },
+  { keys: ['doğa', 'park', 'bahçe', 'koru', 'orman'], icon: Trees, color: 'green' },
+  { keys: ['deniz', 'sahil', 'plaj', 'boğaz', 'manzara'], icon: Waves, color: 'teal' },
+  { keys: ['dağ', 'vadi', 'yayla'], icon: Mountain, color: 'green' },
+  { keys: ['kafe', 'kahve', 'tatlı'], icon: Coffee, color: 'brown' },
+  { keys: ['gastronomi', 'yemek', 'lezzet', 'restoran', 'kahvaltı'], icon: UtensilsCrossed, color: 'orange' },
+  { keys: ['sanat', 'kültür', 'galeri', 'tiyatro'], icon: Palette, color: 'purple' },
+  { keys: ['alışveriş', 'çarşı', 'pazar'], icon: ShoppingBag, color: 'pink' },
+  { keys: ['gece', 'bar', 'müzik'], icon: Moon, color: 'indigo' },
+];
+
+export const categoryStyle = (category = '') => {
+  const c = category.toLocaleLowerCase('tr-TR');
+  return CATEGORY_STYLES.find((s) => s.keys.some((k) => c.includes(k))) || { icon: Sparkles, color: 'blue' };
+};
 
 export const findProvince = (name) => {
   const key = (name || '').toLocaleLowerCase('tr-TR').trim();

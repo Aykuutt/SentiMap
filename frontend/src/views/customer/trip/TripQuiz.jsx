@@ -1,12 +1,72 @@
 import { useMemo, useState } from 'react';
-import { Bus, Car, Footprints, GraduationCap, MapPin, Minus, Plus, Search } from 'lucide-react';
-import { Button, Card, Chip, OptionCard, TextField, cx } from '../../../ui/ui';
+import { Bus, CalendarDays, Car, Check, Footprints, GraduationCap, Heart, MapPin, Minus, Plus, Search, Wallet } from 'lucide-react';
+import { Button, Card, Chip, IconTile, OptionCard, TextField, cx } from '../../../ui/ui';
 import {
-  BUDGETS, COMPANIONS, FOOD_CATEGORIES, INTERESTS, POPULAR_CITIES, PROVINCES, TEMPOS, TRANSIT_MODES, findProvince,
+  BUDGETS, CITY_CARDS, COMPANIONS, FOOD_CATEGORIES, INTERESTS, POPULAR_CITIES, PROVINCES, TEMPOS, TRANSIT_MODES,
+  categoryStyle, findProvince,
 } from './data';
 
 const TRANSIT_ICONS = { 'Toplu taşıma': Bus, Yürüyüş: Footprints, 'Araç / taksi': Car };
 const STEPS = ['Nereye?', 'Gezinin şekli', 'Bütçe ve ulaşım', 'İlgi alanları'];
+const STEP_TILES = [
+  { icon: MapPin, color: 'red' },
+  { icon: CalendarDays, color: 'blue' },
+  { icon: Wallet, color: 'green' },
+  { icon: Heart, color: 'pink' },
+];
+
+// Kartpostal tarzı şehir kartı
+const CityCard = ({ name, selected, onClick }) => {
+  const card = CITY_CARDS[name];
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={cx(
+        'press hero-surface relative flex min-h-[5.5rem] flex-col justify-end rounded-[14px] border p-3 text-left',
+        selected ? 'border-tint ring-2 ring-tint' : 'border-separator hover:brightness-[0.98]'
+      )}
+      style={{ '--hero-a': `var(--sys-${card.a})`, '--hero-b': `var(--sys-${card.b})` }}
+    >
+      {selected && (
+        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-tint text-on-tint">
+          <Check size={13} strokeWidth={3} />
+        </span>
+      )}
+      <span className="text-[16px] font-semibold tracking-[-0.01em] text-label">{name}</span>
+      <span className="mt-0.5 text-[12px] leading-tight text-label-2">{card.tagline}</span>
+    </button>
+  );
+};
+
+// İkonlu seçim kutusu (ilgi alanları)
+const InterestTile = ({ label, selected, onClick }) => {
+  const style = categoryStyle(label);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={cx(
+        'press flex items-center gap-3 rounded-[14px] border p-3 text-left',
+        selected ? 'border-tint bg-[color-mix(in_srgb,var(--ui-tint)_8%,transparent)]' : 'border-separator bg-surface hover:bg-control'
+      )}
+    >
+      <IconTile icon={style.icon} color={style.color} size={32} />
+      <span className="flex-1 text-[15px] font-medium text-label">{label}</span>
+      <span
+        className={cx(
+          'flex h-5 w-5 items-center justify-center rounded-full border-[1.5px]',
+          selected ? 'border-tint bg-tint text-on-tint' : 'border-label-3'
+        )}
+        aria-hidden="true"
+      >
+        {selected && <Check size={12} strokeWidth={3} />}
+      </span>
+    </button>
+  );
+};
 
 const toggle = (list, value, keepOne = true) =>
   list.includes(value) ? (keepOne && list.length === 1 ? list : list.filter((v) => v !== value)) : [...list, value];
@@ -66,11 +126,14 @@ export const TripQuiz = ({ initial = DEFAULT_PREFS, onComplete, busy }) => {
   };
 
   return (
-    <Card className="flex flex-col">
+    <Card className="rise flex flex-col">
       <div className="px-5 pt-5">
-        <div className="flex items-center justify-between text-[13px] text-label-2">
-          <span>Adım {step + 1} / {STEPS.length}</span>
-          <span>{STEPS[step]}</span>
+        <div className="flex items-center gap-3">
+          <IconTile icon={STEP_TILES[step].icon} color={STEP_TILES[step].color} size={30} />
+          <div className="flex flex-1 items-center justify-between text-[13px] text-label-2">
+            <span className="font-medium text-label">{STEPS[step]}</span>
+            <span>Adım {step + 1} / {STEPS.length}</span>
+          </div>
         </div>
         <div className="mt-2 flex gap-1" aria-hidden="true">
           {STEPS.map((s, i) => (
@@ -117,10 +180,10 @@ export const TripQuiz = ({ initial = DEFAULT_PREFS, onComplete, busy }) => {
                 </ul>
               )}
             </div>
-            <Section title="Popüler">
-              <div className="flex flex-wrap gap-2">
+            <Section title="Popüler rotalar">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {POPULAR_CITIES.map((c) => (
-                  <Chip key={c} selected={prefs.city_name === c} onClick={() => pickCity(c)}>{c}</Chip>
+                  <CityCard key={c} name={c} selected={prefs.city_name === c} onClick={() => pickCity(c)} />
                 ))}
               </div>
             </Section>
@@ -203,9 +266,9 @@ export const TripQuiz = ({ initial = DEFAULT_PREFS, onComplete, busy }) => {
         {step === 3 && (
           <>
             <Section title="Neler ilginizi çeker?" hint="Birden fazla seçebilirsiniz.">
-              <div className="flex flex-wrap gap-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {INTERESTS.map((i) => (
-                  <Chip key={i} selected={prefs.interests.includes(i)} onClick={() => set({ interests: toggle(prefs.interests, i, false) })}>{i}</Chip>
+                  <InterestTile key={i} label={i} selected={prefs.interests.includes(i)} onClick={() => set({ interests: toggle(prefs.interests, i, false) })} />
                 ))}
               </div>
             </Section>

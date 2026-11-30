@@ -5,7 +5,7 @@ Flask-SQLAlchemy==3.1.1
 SQLAlchemy==2.0.49
 python-dotenv==1.0.1
 requests==2.34.0
-google-generativeai==0.8.6
+google-genai==3.6.1
 
 # Üretim sunucusu ve PostgreSQL (Cloud Run / DATABASE_URL=postgresql://...)
 gunicorn==22.0.0

@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowRight, Check, CircleAlert, CircleCheck, CircleMinus, KeyRound, ListChecks,
-  MessageSquareText, Sparkles, Trophy, TriangleAlert,
+  ArrowRight, Check, CircleAlert, CircleCheck, CircleMinus, Frown, KeyRound, ListChecks,
+  MessageSquareText, Smile, Star, Sparkles, Trophy, TriangleAlert,
 } from 'lucide-react';
-import { Badge, Button, Card, CardHeader, EmptyState, SegmentedControl, Skeleton, Stars, cx } from '../../ui/ui';
+import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Skeleton, Stars, cx } from '../../ui/ui';
 import { HBarList, POLARITY, SentimentSplitBar } from '../../ui/charts';
 
 const nf = new Intl.NumberFormat('tr-TR');
 const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// Duygu sonucuna göre başlık kartının ışık renkleri
+const HERO_COLORS = { positive: ['green', 'teal'], neutral: ['orange', 'yellow'], negative: ['red', 'pink'] };
 
 export const sentimentVerdict = (label) => {
   if (label === 'positive') return { tone: 'positive', icon: CircleCheck, text: 'Ağırlıklı olumlu' };
@@ -23,9 +26,12 @@ export const PRIORITY = {
   success: { tone: 'positive', icon: CircleCheck, label: 'Güçlü yön' },
 };
 
-const StatTile = ({ label, value, detail, children }) => (
-  <Card className="px-5 py-4">
-    <p className="text-[13px] text-label-2">{label}</p>
+const StatTile = ({ label, value, detail, children, icon, color }) => (
+  <Card className="rise px-5 py-4">
+    <div className="flex items-center gap-2">
+      {icon && <IconTile icon={icon} color={color} size={22} />}
+      <p className="text-[13px] text-label-2">{label}</p>
+    </div>
     <p className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-label">{value}</p>
     {children}
     {detail && <p className="mt-1 text-[12px] text-label-3">{detail}</p>}
@@ -68,7 +74,7 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
   return (
     <div className="space-y-4">
       {/* Kahraman kart: tek bir ana rakam */}
-      <Card className="p-5 md:p-6">
+      <HeroCard a={HERO_COLORS[analysis.overall_sentiment_label]?.[0] || 'orange'} b={HERO_COLORS[analysis.overall_sentiment_label]?.[1] || 'yellow'} className="rise p-5 md:p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[13px] text-label-2">Duygu skoru</p>
@@ -88,11 +94,13 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
             <SentimentSplitBar distribution={dist} />
           </div>
         </div>
-      </Card>
+      </HeroCard>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {business.rating != null ? (
           <StatTile
+            icon={Star}
+            color="yellow"
             label="Google puanı"
             value={rf.format(business.rating)}
             detail={business.totalRatings ? `${nf.format(business.totalRatings)} değerlendirme` : null}
@@ -100,16 +108,16 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
             <div className="mt-1"><Stars value={business.rating} /></div>
           </StatTile>
         ) : (
-          <StatTile label="Google puanı" value="—" detail="Google’a bağlı değil" />
+          <StatTile icon={Star} color="yellow" label="Google puanı" value="—" detail="Google’a bağlı değil" />
         )}
-        <StatTile label="İncelenen yorum" value={nf.format(dist.total)} detail={business.source === 'google' ? 'Google’ın paylaştığı son yorumlar' : 'Elle eklenen yorumlar'} />
-        <StatTile label="Olumsuz yorum" value={nf.format(dist.negative)} detail={dist.negative ? 'Yanıt bekleyebilir' : 'Şikâyet yok'} />
-        <StatTile label="Aksiyon planı" value={`${doneCount}/${actions.length}`} detail="tamamlanan öneri" />
+        <StatTile icon={MessageSquareText} color="blue" label="İncelenen yorum" value={nf.format(dist.total)} detail={business.source === 'google' ? 'Google’ın paylaştığı son yorumlar' : 'Elle eklenen yorumlar'} />
+        <StatTile icon={Frown} color="red" label="Olumsuz yorum" value={nf.format(dist.negative)} detail={dist.negative ? 'Yanıt bekleyebilir' : 'Şikâyet yok'} />
+        <StatTile icon={ListChecks} color="purple" label="Aksiyon planı" value={`${doneCount}/${actions.length}`} detail="tamamlanan öneri" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Müşterilerin söyledikleri" subtitle="Yorumlarda en sık geçen ifadeler" />
+          <CardHeader icon={Smile} color="green" title="Müşterilerin söyledikleri" subtitle="Yorumlarda en sık geçen ifadeler" />
           <div className="space-y-4 px-5 pb-5">
             <div>
               <p className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-label">
@@ -130,6 +138,8 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
 
         <Card>
           <CardHeader
+            icon={ListChecks}
+            color="purple"
             title="Sıradaki adımlar"
             subtitle="Aksiyon planından açık öneriler"
             accessory={
@@ -161,7 +171,7 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
 
       {ratings.length > 0 && (
         <Card>
-          <CardHeader title="Yıldız dağılımı" subtitle={`İncelenen ${nf.format(ratings.length)} yorumun verdiği puanlar`} />
+          <CardHeader icon={Star} color="yellow" title="Yıldız dağılımı" subtitle={`İncelenen ${nf.format(ratings.length)} yorumun verdiği puanlar`} />
           <div className="px-5 pb-5">
             <HBarList rows={ratingRows} unit="yorum" caption="Yıldız dağılımı" valueColumn="Yorum" />
           </div>
@@ -243,7 +253,7 @@ export const ReviewsSection = ({ analysis }) => {
 
       <div className="order-1 space-y-4 lg:order-2">
         <Card>
-          <CardHeader title="Anahtar kelimeler" subtitle="En sık geçen kelimeler ve tonu" />
+          <CardHeader icon={MessageSquareText} color="green" title="Anahtar kelimeler" subtitle="En sık geçen kelimeler ve tonu" />
           <div className="px-5 pb-5">
             {keywords.length ? (
               <HBarList
@@ -273,11 +283,11 @@ export const ReviewsSection = ({ analysis }) => {
 /* ------------------------------------------------------------------ */
 /* RAKİPLER                                                            */
 /* ------------------------------------------------------------------ */
-export const CompetitorsSection = ({ business, competitor }) => {
+export const CompetitorsSection = ({ business, competitor, onRetry }) => {
   if (business.source !== 'google') {
     return (
       <Card>
-        <EmptyState icon={Trophy} title="Rakip analizi için Google kaydı gerekli">
+        <EmptyState icon={Trophy} color="orange" title="Rakip analizi için Google kaydı gerekli">
           Rakipler, işletmenizin Google Haritalar konumuna göre bulunur. Giriş ekranında işletmenizi haritadan
           seçtiğinizde bu bölüm otomatik dolar.
         </EmptyState>
@@ -285,7 +295,7 @@ export const CompetitorsSection = ({ business, competitor }) => {
     );
   }
 
-  if (competitor.status === 'loading') {
+  if (competitor.status === 'loading' || competitor.status === 'idle') {
     return (
       <Card className="p-5">
         <p className="mb-4 text-[13px] text-label-2">Yakındaki rakipler bulunuyor ve yorumları inceleniyor…</p>
@@ -305,9 +315,13 @@ export const CompetitorsSection = ({ business, competitor }) => {
   if (competitor.status !== 'ready' || !competitor.ranking?.length) {
     return (
       <Card>
-        <EmptyState icon={KeyRound} title="Rakip analizi şu an yapılamıyor">
-          {competitor.message || 'Rakip verisi alınamadı.'} Analiz; Google Maps ve Gemini API anahtarları
-          tanımlandığında çalışır.
+        <EmptyState
+          icon={KeyRound}
+          color="gray"
+          title="Rakip analizi şu an yapılamıyor"
+          action={onRetry && <Button variant="secondary" onClick={onRetry}>Tekrar dene</Button>}
+        >
+          {competitor.message || 'Yakında karşılaştırılacak işletme bulunamadı.'}
         </EmptyState>
       </Card>
     );
@@ -329,7 +343,7 @@ export const CompetitorsSection = ({ business, competitor }) => {
       </div>
 
       <Card>
-        <CardHeader title="Bölge sıralaması" subtitle="Yakındaki benzer işletmeler, Google puanına göre" />
+        <CardHeader icon={Trophy} color="orange" title="Bölge sıralaması" subtitle="Yakındaki benzer işletmeler, Google puanına göre" />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-[14px]">
             <thead>
@@ -364,7 +378,12 @@ export const CompetitorsSection = ({ business, competitor }) => {
 
       {competitor.summary && (
         <Card>
-          <CardHeader title="Bölge değerlendirmesi" subtitle="Gemini tarafından yorumlardan çıkarıldı" />
+          <CardHeader
+            icon={Sparkles}
+            color="purple"
+            title="Bölge değerlendirmesi"
+            subtitle={competitor.source === 'gemini' ? 'Gemini tarafından yorumlardan çıkarıldı' : 'Puanlar ve yorumlardaki ifadelerden otomatik çıkarıldı'}
+          />
           <p className="max-w-[72ch] whitespace-pre-wrap px-5 pb-5 text-[14px] leading-relaxed text-label">{competitor.summary}</p>
         </Card>
       )}

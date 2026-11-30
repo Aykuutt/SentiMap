@@ -1,6 +1,6 @@
 # Tek imaj: frontend derlenir, Flask hem arayüzü hem /api'yi aynı porttan sunar.
-# Derleme:  docker build -t sentimap --build-arg VITE_MAPS_API_KEY=... .
-# Çalıştır: docker run -p 8080:8080 -e GEMINI_API_KEY=... -e VITE_MAPS_API_KEY=... sentimap
+# Derleme:  docker build -t sentimap .
+# Çalıştır: docker run -p 8080:8080 -e GEMINI_API_KEY=... -e GOOGLE_PLACES_API_KEY=... sentimap
 
 # 1) Frontend derlemesi
 FROM node:20-slim AS web
@@ -8,9 +8,6 @@ WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
-# Vite, VITE_* değişkenlerini derleme anında koda gömer
-ARG VITE_MAPS_API_KEY=""
-ENV VITE_MAPS_API_KEY=$VITE_MAPS_API_KEY
 RUN npm run build
 
 # 2) Flask çalışma imajı

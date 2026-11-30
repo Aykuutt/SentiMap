@@ -1,25 +1,24 @@
-import { useState } from 'react';
-import { useJsApiLoader } from '@react-google-maps/api';
+import { useEffect, useState } from 'react';
 import { api } from './services/api';
 import { AuthView } from './views/AuthView';
 import { CustomerPanel } from './views/customer/CustomerPanel';
 import { BusinessDashboard } from './views/BusinessDashboard';
 import { LogOut, ArrowLeftRight } from 'lucide-react';
 
-const GOOGLE_LIBRARIES = ['places'];
-
 export const App = () => {
   // Oturum localStorage'dan senkron okunur: ilk karede doğru ekran çizilir
   const [currentUser, setCurrentUser] = useState(() => api.getCurrentUser());
   const [activePortal, setActivePortal] = useState(() => api.getCurrentUser()?.role || ''); // 'customer' | 'business'
 
-  const apiKey = import.meta.env.VITE_MAPS_API_KEY || '';
-  const { isLoaded } = useJsApiLoader({
-    id: 'google-map-script',
-    googleMapsApiKey: apiKey,
-    libraries: GOOGLE_LIBRARIES,
-    language: 'tr',
-  });
+  // Hangi servislerin (Google Places, Gemini) açık olduğu backend'den öğrenilir; anahtarlar asla gelmez
+  const [caps, setCaps] = useState({ places: false, gemini: false, loading: true });
+  useEffect(() => {
+    let alive = true;
+    api.getStatus().then((s) => alive && setCaps({ ...s, loading: false }));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const handleAuthSuccess = (user) => {
     setCurrentUser(user);
@@ -95,11 +94,11 @@ export const App = () => {
 
       <main className="relative z-10 flex w-full flex-1 flex-col">
         {!currentUser ? (
-          <AuthView onAuthSuccess={handleAuthSuccess} isLoaded={isLoaded} />
+          <AuthView onAuthSuccess={handleAuthSuccess} caps={caps} />
         ) : isBusiness ? (
-          <BusinessDashboard currentUser={currentUser} isLoaded={isLoaded} onLogout={handleLogout} />
+          <BusinessDashboard currentUser={currentUser} caps={caps} onLogout={handleLogout} />
         ) : (
-          <CustomerPanel currentUser={currentUser} isLoaded={isLoaded} />
+          <CustomerPanel currentUser={currentUser} caps={caps} />
         )}
       </main>
 

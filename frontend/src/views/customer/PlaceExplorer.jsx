@@ -1,32 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GoogleMap, MarkerF } from '@react-google-maps/api';
-import { Heart, KeyRound, MapPin, MessageSquareText, Search } from 'lucide-react';
+import { Heart, KeyRound, MapPin, MessageSquareText, Search, Store } from 'lucide-react';
 import { api } from '../../services/api';
 import { Badge, Button, Card, CardHeader, EmptyState, SegmentedControl, Skeleton, Stars, cx } from '../../ui/ui';
 import { POLARITY, SentimentSplitBar } from '../../ui/charts';
+import { MapView } from '../../ui/MapView';
 import { sentimentVerdict } from '../business/sections';
 
-const HAS_MAPS_KEY = Boolean(import.meta.env.VITE_MAPS_API_KEY);
-const DEFAULT_CENTER = { lat: 41.0252, lng: 28.9754 };
+const DEFAULT_CENTER = { lat: 41.0252, lng: 28.9754 }; // Karaköy
 const CATEGORIES = [
-  { value: 'all', label: 'Tümü', keyword: undefined },
-  { value: 'cafe', label: 'Kafe', keyword: 'cafe' },
-  { value: 'restaurant', label: 'Restoran', keyword: 'restaurant' },
-  { value: 'burger', label: 'Burger', keyword: 'burger' },
-  { value: 'pizza', label: 'Pizza', keyword: 'pizza' },
+  { value: 'all', label: 'Tümü' },
+  { value: 'cafe', label: 'Kafe' },
+  { value: 'restaurant', label: 'Restoran' },
+  { value: 'burger', label: 'Burger' },
+  { value: 'pizza', label: 'Pizza' },
 ];
 const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-// Kaydedilen mekanlar yalnızca düz veri olarak saklanır (Google nesneleri değil)
+// Kaydedilen mekanlar yalnızca düz veri olarak saklanır
 const toSaved = (p) => ({ id: p.id, name: p.name, address: p.address, rating: p.rating, category: p.category });
 
-const PlaceDetail = ({ place, analysis, analyzing, saved, onToggleSave }) => {
+// İki nokta arası yaklaşık mesafe (metre)
+const distance = (a, b) => {
+  const k = Math.PI / 180;
+  const x = (b.lng - a.lng) * k * Math.cos(((a.lat + b.lat) / 2) * k);
+  const y = (b.lat - a.lat) * k;
+  return Math.sqrt(x * x + y * y) * 6371000;
+};
+
+const PlaceDetail = ({ place, details, analysis, loading, error, saved, onToggleSave }) => {
   const verdict = analysis ? sentimentVerdict(analysis.overall_sentiment_label) : null;
   const liked = (analysis?.keywords || []).filter((k) => k.type === 'positive').slice(0, 5);
   const disliked = (analysis?.keywords || []).filter((k) => k.type === 'negative').slice(0, 5);
+  const photo = details?.photo;
 
   return (
-    <Card>
+    <Card className="rise overflow-hidden">
+      {photo ? (
+        <figure className="relative aspect-[16/9] bg-surface-2">
+          <img src={api.placePhotoUrl(photo.name, 900)} alt={`${place.name} fotoğrafı`} className="h-full w-full object-cover" loading="lazy" />
+          {photo.attributions?.length > 0 && (
+            <figcaption className="absolute bottom-1.5 right-2 rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white">
+              Fotoğraf: {photo.attributions.join(', ')}
+            </figcaption>
+          )}
+        </figure>
+      ) : loading ? (
+        <Skeleton className="aspect-[16/9] w-full rounded-none" />
+      ) : null}
+
       <div className="flex items-start justify-between gap-3 px-5 pt-5">
         <div className="min-w-0">
           <h2 className="title-2 text-label">{place.name}</h2>
@@ -38,7 +59,7 @@ const PlaceDetail = ({ place, analysis, analyzing, saved, onToggleSave }) => {
             <p className="mt-1.5 flex items-center gap-2 text-[14px] text-label">
               <Stars value={place.rating} />
               {rf.format(place.rating)}
-              {place.totalRatings ? <span className="text-label-3">({place.totalRatings})</span> : null}
+              {place.total_ratings ? <span className="text-label-3">({place.total_ratings} değerlendirme)</span> : null}
             </p>
           )}
         </div>
@@ -54,19 +75,18 @@ const PlaceDetail = ({ place, analysis, analyzing, saved, onToggleSave }) => {
       </div>
 
       <div className="space-y-4 px-5 py-5">
-        {analyzing && (
+        {loading && (
           <div className="space-y-3">
             <Skeleton className="h-4 w-40" />
             <Skeleton className="h-7 w-full" />
           </div>
         )}
-        {!analyzing && !analysis && (
-          <p className="text-[14px] text-label-2">Bu mekan için Google yorumu bulunamadı.</p>
-        )}
-        {!analyzing && analysis && (
+        {!loading && error && <p className="text-[14px] text-negative">{error}</p>}
+        {!loading && !error && !analysis && <p className="text-[14px] text-label-2">Bu mekan için Google yorumu bulunamadı.</p>}
+        {!loading && analysis && (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] text-label-2">Müşteri yorumları</span>
+              <span className="text-[13px] text-label-2">Son yorumlar</span>
               <Badge tone={verdict.tone} icon={verdict.icon}>{verdict.text}</Badge>
               <span className="text-[13px] text-label-3">{analysis.distribution.total} yorum incelendi</span>
             </div>
@@ -95,20 +115,19 @@ const PlaceDetail = ({ place, analysis, analyzing, saved, onToggleSave }) => {
                 ))}
               </div>
             )}
-            {analysis.analyzed_reviews?.length > 0 && (
-              <ul className="border-t border-separator">
-                {analysis.analyzed_reviews.slice(0, 4).map((r, i) => (
-                  <li key={i} className="border-b border-separator py-3 last:border-0">
-                    <div className="flex items-center gap-2 text-[13px]">
-                      <span className="font-medium text-label">{r.author}</span>
-                      {r.rating != null && <Stars value={r.rating} size={11} />}
-                      <span className="text-label-3">{r.time}</span>
-                    </div>
-                    <p className="mt-1 line-clamp-3 text-[14px] leading-relaxed text-label-2">{r.comment}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="border-t border-separator">
+              {analysis.analyzed_reviews.slice(0, 5).map((r, i) => (
+                <li key={i} className="border-b border-separator py-3 last:border-0">
+                  <div className="flex items-center gap-2 text-[13px]">
+                    <span className="font-medium text-label">{r.author}</span>
+                    {r.rating != null && <Stars value={r.rating} size={11} />}
+                    <span className="text-label-3">{r.time}</span>
+                  </div>
+                  <p className="mt-1 line-clamp-3 text-[14px] leading-relaxed text-label-2">{r.comment}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[11px] text-label-3">Yorumlar Google’dan alınmıştır; Google bir mekan için en fazla 5 yorum paylaşır.</p>
           </>
         )}
       </div>
@@ -116,18 +135,18 @@ const PlaceDetail = ({ place, analysis, analyzing, saved, onToggleSave }) => {
   );
 };
 
-export const PlaceExplorer = ({ isLoaded }) => {
+export const PlaceExplorer = ({ caps }) => {
   const [savedPlaces, setSavedPlaces] = useState(() => api.getSavedBusinesses().map(toSaved));
-  const [map, setMap] = useState(null);
-  const [center, setCenter] = useState(DEFAULT_CENTER);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [places, setPlaces] = useState([]);
-  const [status, setStatus] = useState('loading'); // loading | ready | denied
+  const [status, setStatus] = useState('loading'); // loading | ready | error
+  const [error, setError] = useState('');
+  const [searchCenter, setSearchCenter] = useState(DEFAULT_CENTER);
+  const [mapCenter, setMapCenter] = useState(null);
   const [selected, setSelected] = useState(null);
-  const [analysis, setAnalysis] = useState(null);
-  const [analyzing, setAnalyzing] = useState(false);
-  const serviceRef = useRef(null);
+  const [detail, setDetail] = useState({ loading: false });
+  const ignoreMovesUntil = useRef(0);
 
   const isSaved = (id) => savedPlaces.some((p) => p.id === id);
   const toggleSave = async (place) => {
@@ -135,93 +154,79 @@ export const PlaceExplorer = ({ isLoaded }) => {
     setSavedPlaces(api.getSavedBusinesses().map(toSaved));
   };
 
-  const search = useCallback((mapInstance, coords, cat) => {
-    if (!window.google?.maps?.places || !mapInstance) return;
-    const service = serviceRef.current || new window.google.maps.places.PlacesService(mapInstance);
-    serviceRef.current = service;
-    service.nearbySearch(
-      { location: coords, radius: 1200, type: 'restaurant', keyword: CATEGORIES.find((c) => c.value === cat)?.keyword },
-      (results, s) => {
-        const ok = window.google.maps.places.PlacesServiceStatus;
-        if (s === ok.OK && results) {
-          setPlaces(
-            results.map((p) => ({
-              id: p.place_id,
-              name: p.name,
-              address: p.vicinity || '',
-              lat: p.geometry.location.lat(),
-              lng: p.geometry.location.lng(),
-              rating: p.rating ?? null,
-              totalRatings: p.user_ratings_total ?? null,
-              category: p.types?.includes('cafe') ? 'Kafe' : 'Restoran',
-            }))
-          );
-          setStatus('ready');
-        } else {
-          setPlaces([]);
-          setStatus(s === ok.REQUEST_DENIED ? 'denied' : 'ready');
-        }
-      }
-    );
+  const showResults = (list) => {
+    ignoreMovesUntil.current = Date.now() + 1200; // haritanın sonuçlara odaklanması "kullanıcı kaydırdı" sayılmaz
+    setPlaces(list);
+    setMapCenter(null);
+    setStatus('ready');
+  };
+
+  const runNearby = useCallback(async (center, cat) => {
+    setStatus('loading');
+    setError('');
+    setSearchCenter(center);
+    try {
+      showResults(await api.nearbyPlaces({ ...center, category: cat }));
+    } catch (err) {
+      setError(api.errorMessage(err, 'Mekanlar yüklenemedi.'));
+      setStatus('error');
+    }
   }, []);
 
   useEffect(() => {
-    if (map) search(map, center, category);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, map]);
+    if (!caps?.places) return;
+    (async () => {
+      await runNearby(DEFAULT_CENTER, 'all');
+    })();
+  }, [caps?.places, runNearby]);
 
-  const geocodeAndSearch = (e) => {
+  const runTextSearch = async (e) => {
     e.preventDefault();
-    if (!map || !query.trim() || !window.google?.maps) return;
-    new window.google.maps.Geocoder().geocode({ address: `${query}, Türkiye` }, (results, s) => {
-      if (s === 'OK' && results[0]) {
-        const c = { lat: results[0].geometry.location.lat(), lng: results[0].geometry.location.lng() };
-        setCenter(c);
-        map.panTo(c);
-        setStatus('loading');
-        search(map, c, category);
-      }
-    });
+    if (query.trim().length < 2) return;
+    setStatus('loading');
+    setError('');
+    try {
+      const label = CATEGORIES.find((c) => c.value === category);
+      const kind = category === 'all' ? 'restoran ve kafe' : label.label.toLocaleLowerCase('tr-TR');
+      showResults(await api.searchPlaces(`${kind} ${query.trim()}`));
+    } catch (err) {
+      setError(api.errorMessage(err, 'Arama yapılamadı.'));
+      setStatus('error');
+    }
   };
 
   const changeCategory = (value) => {
     setCategory(value);
-    setStatus('loading');
+    runNearby(mapCenter || searchCenter, value);
   };
 
-  const selectPlace = (place) => {
+  const selectPlace = async (place) => {
     setSelected(place);
-    setAnalysis(null);
-    const service = serviceRef.current;
-    if (!service) return;
-    setAnalyzing(true);
-    service.getDetails({ placeId: place.id, fields: ['reviews'] }, async (details, s) => {
-      const reviews = s === window.google.maps.places.PlacesServiceStatus.OK ? details?.reviews || [] : [];
-      if (!reviews.length) {
-        setAnalyzing(false);
-        return;
-      }
-      try {
-        const clean = reviews.map((r) => ({
-          author_name: r.author_name,
-          text: r.text || '',
-          rating: r.rating ?? null,
-          relative_time_description: r.relative_time_description,
-        }));
-        setAnalysis(await api.analyzeGoogleReviews(clean, place.name, place.category));
-      } finally {
-        setAnalyzing(false);
-      }
-    });
+    setDetail({ loading: true });
+    try {
+      const details = await api.placeDetails(place.id);
+      const analysis = details.reviews?.length
+        ? await api.analyzeGoogleReviews(details.reviews, place.name, place.category)
+        : null;
+      setDetail({ loading: false, details, analysis });
+    } catch (err) {
+      setDetail({ loading: false, error: api.errorMessage(err, 'Mekan ayrıntıları alınamadı.') });
+    }
   };
 
-  if (!HAS_MAPS_KEY || status === 'denied') {
+  const onMoveEnd = (center) => {
+    if (Date.now() < ignoreMovesUntil.current) return;
+    setMapCenter(center);
+  };
+  const movedFar = mapCenter && distance(mapCenter, searchCenter) > 400;
+
+  if (!caps?.places) {
     return (
       <div className="space-y-4">
         <Card>
-          <EmptyState icon={KeyRound} title="Mekan keşfi için Google Maps gerekli">
-            Yakındaki mekanları ve yorumlarını görmek için .env dosyasına Places API yetkisi olan bir
-            <code className="mx-1 rounded bg-control px-1">VITE_MAPS_API_KEY</code>
+          <EmptyState icon={KeyRound} color="red" title="Mekan keşfi için Google Places gerekli">
+            Yakındaki mekanları ve yorumlarını görmek için .env dosyasına
+            <code className="mx-1 rounded bg-control px-1">GOOGLE_PLACES_API_KEY</code>
             ekleyin. Bu sırada Gezi Planla bölümünü kullanabilirsiniz.
           </EmptyState>
         </Card>
@@ -233,14 +238,14 @@ export const PlaceExplorer = ({ isLoaded }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <form onSubmit={geocodeAndSearch} className="relative flex-1">
+        <form onSubmit={runTextSearch} className="relative flex-1">
           <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-label-3" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Semt veya şehir ara (Enter)"
-            aria-label="Semt veya şehir ara"
+            placeholder="Semt, şehir veya mekan ara"
+            aria-label="Semt, şehir veya mekan ara"
             className="h-11 w-full rounded-xl border border-separator bg-surface pl-10 pr-3.5 text-[15px] text-label placeholder:text-label-3 focus:border-tint focus:outline-none"
           />
         </form>
@@ -251,37 +256,43 @@ export const PlaceExplorer = ({ isLoaded }) => {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="space-y-4">
-          <Card className="overflow-hidden p-2">
-            <div className="aspect-[4/3] overflow-hidden rounded-[12px] bg-surface-2">
-              {isLoaded && (
-                <GoogleMap
-                  mapContainerStyle={{ width: '100%', height: '100%' }}
-                  center={center}
-                  zoom={15}
-                  options={{ disableDefaultUI: true, zoomControl: true, clickableIcons: false }}
-                  onLoad={setMap}
-                  onDragEnd={() => {
-                    if (!map) return;
-                    const c = { lat: map.getCenter().lat(), lng: map.getCenter().lng() };
-                    setCenter(c);
-                    setStatus('loading');
-                    search(map, c, category);
-                  }}
-                >
-                  {places.map((p) => (
-                    <MarkerF key={p.id} position={{ lat: p.lat, lng: p.lng }} title={p.name} onClick={() => selectPlace(p)} />
-                  ))}
-                </GoogleMap>
-              )}
-            </div>
+          <Card className="relative p-2">
+            <MapView
+              className="aspect-[4/3] rounded-[12px]"
+              center={[DEFAULT_CENTER.lat, DEFAULT_CENTER.lng]}
+              zoom={15}
+              maxZoom={16}
+              onMoveEnd={onMoveEnd}
+              onMarkerClick={(id) => {
+                const p = places.find((x) => x.id === id);
+                if (p) selectPlace(p);
+              }}
+              markers={places.map((p) => ({
+                id: p.id,
+                lat: p.lat,
+                lng: p.lng,
+                tone: 'dot',
+                active: selected?.id === p.id,
+                title: selected?.id === p.id ? p.name : undefined,
+              }))}
+            />
+            {movedFar && status !== 'loading' && (
+              <div className="absolute left-1/2 top-5 z-[500] -translate-x-1/2">
+                <Button variant="primary" size="sm" icon={Search} onClick={() => runNearby(mapCenter, category)} className="shadow-lg">
+                  Bu bölgede ara
+                </Button>
+              </div>
+            )}
           </Card>
 
           <Card>
-            <CardHeader title="Yakındaki mekanlar" subtitle="Haritayı kaydırarak başka bölgeleri görün" />
+            <CardHeader icon={Store} color="red" title="Mekanlar" subtitle="Haritayı kaydırıp “Bu bölgede ara”ya dokunun" />
             {status === 'loading' ? (
               <div className="space-y-3 px-5 pb-5">
                 {[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
               </div>
+            ) : status === 'error' ? (
+              <p className="px-5 pb-5 text-[14px] text-negative">{error}</p>
             ) : places.length ? (
               <ul className="max-h-[22rem] overflow-y-auto">
                 {places.map((p) => (
@@ -310,16 +321,19 @@ export const PlaceExplorer = ({ isLoaded }) => {
         <div className="space-y-4">
           {selected ? (
             <PlaceDetail
+              key={selected.id}
               place={selected}
-              analysis={analysis}
-              analyzing={analyzing}
+              details={detail.details}
+              analysis={detail.analysis}
+              loading={detail.loading}
+              error={detail.error}
               saved={isSaved(selected.id)}
               onToggleSave={() => toggleSave(selected)}
             />
           ) : (
             <Card>
-              <EmptyState icon={MessageSquareText} title="Bir mekan seçin">
-                Haritadan ya da listeden seçtiğiniz mekanın müşteri yorumları burada özetlenir.
+              <EmptyState icon={MessageSquareText} color="red" title="Bir mekan seçin">
+                Haritadan ya da listeden seçtiğiniz mekanın fotoğrafı ve müşteri yorumlarının özeti burada görünür.
               </EmptyState>
             </Card>
           )}
@@ -333,7 +347,7 @@ export const PlaceExplorer = ({ isLoaded }) => {
 const SavedList = ({ places, onRemove }) =>
   places.length > 0 && (
     <Card>
-      <CardHeader title="Kaydedilenler" subtitle="Bu cihazda saklanır" />
+      <CardHeader icon={Heart} color="pink" title="Kaydedilenler" subtitle="Bu cihazda saklanır" />
       <ul>
         {places.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-3 border-t border-separator px-5 py-3">

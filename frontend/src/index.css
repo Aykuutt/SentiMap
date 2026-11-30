@@ -263,3 +263,183 @@
     --ui-label-2: #d1d1d6;
   }
 }
+
+/* ==========================================================================
+   Görsel zenginlik: Apple sistem renkleri, ikon kutuları, renkli başlık alanları
+   ========================================================================== */
+.ui {
+  --sys-blue: #007aff;
+  --sys-green: #34c759;
+  --sys-orange: #ff9500;
+  --sys-red: #ff3b30;
+  --sys-pink: #ff2d55;
+  --sys-purple: #af52de;
+  --sys-indigo: #5856d6;
+  --sys-teal: #30b0c7;
+  --sys-brown: #a2845e;
+  --sys-yellow: #ffcc00;
+  --sys-gray: #8e8e93;
+}
+.ui[data-theme="dark"] {
+  --sys-blue: #0a84ff;
+  --sys-green: #30d158;
+  --sys-orange: #ff9f0a;
+  --sys-red: #ff453a;
+  --sys-pink: #ff375f;
+  --sys-purple: #bf5af2;
+  --sys-indigo: #5e5ce6;
+  --sys-teal: #40c8e0;
+  --sys-brown: #ac8e68;
+  --sys-yellow: #ffd60a;
+  --sys-gray: #98989d;
+}
+@media (prefers-color-scheme: dark) {
+  .ui:not([data-theme="light"]) {
+    --sys-blue: #0a84ff;
+    --sys-green: #30d158;
+    --sys-orange: #ff9f0a;
+    --sys-red: #ff453a;
+    --sys-pink: #ff375f;
+    --sys-purple: #bf5af2;
+    --sys-indigo: #5e5ce6;
+    --sys-teal: #40c8e0;
+    --sys-brown: #ac8e68;
+    --sys-yellow: #ffd60a;
+    --sys-gray: #98989d;
+  }
+}
+
+/* Ayarlar uygulaması tarzı ikon kutusu: üstten hafif ışık alan renkli kare */
+.ui .icon-tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile) 78%, #ffffff) 0%, var(--tile) 100%);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Renk yıkamalı yüzey (rozet, kategori arka planı) */
+.ui .tint-wash {
+  background: color-mix(in srgb, var(--tile) 13%, transparent);
+}
+
+/* Renkli başlık kartı: iki yumuşak ışık lekesi; açık ve koyu modda yüzeyle karışır */
+.ui .hero-surface {
+  background:
+    radial-gradient(90% 130% at 0% 0%, color-mix(in srgb, var(--hero-a, var(--sys-blue)) 26%, transparent) 0%, transparent 62%),
+    radial-gradient(80% 120% at 100% 100%, color-mix(in srgb, var(--hero-b, var(--sys-purple)) 20%, transparent) 0%, transparent 58%),
+    var(--ui-surface);
+}
+
+/* Giriş ekranı arka plan ışıltısı */
+.ui .ambient {
+  background:
+    radial-gradient(40% 50% at 15% 20%, color-mix(in srgb, var(--sys-blue) 14%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 85% 30%, color-mix(in srgb, var(--sys-purple) 12%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 60% 90%, color-mix(in srgb, var(--sys-teal) 12%, transparent), transparent 70%);
+}
+
+/* Kartlar yerleşirken hafifçe yükselir (yalnızca ilk görünüşte) */
+.ui .rise {
+  transition: opacity 320ms ease, transform 420ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Giriş ekranındaki önizleme kartları yavaşça süzülür */
+.ui .float-a { animation: ui-float 7s ease-in-out infinite; }
+.ui .float-b { animation: ui-float 8s ease-in-out -2.5s infinite; }
+@keyframes ui-float {
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui .rise { transition: opacity 200ms ease; @starting-style { transform: none; } }
+  .ui .float-a, .ui .float-b { animation: none; }
+}
+
+/* ==========================================================================
+   OpenStreetMap (Leaflet) haritaları
+   ========================================================================== */
+.ui .map-frame .leaflet-container {
+  font-family: inherit;
+  background: var(--ui-surface-2);
+}
+.ui .route-line {
+  stroke: var(--ui-tint);
+}
+.ui .map-pin-wrap {
+  background: none;
+  border: none;
+}
+.ui .map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--ui-surface);
+  border: 2px solid var(--ui-tint);
+  color: var(--ui-tint);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+.ui .map-pin.tone-dot {
+  width: 16px;
+  height: 16px;
+  margin: 7px;
+  border-width: 3px;
+  background: var(--ui-tint);
+  border-color: var(--ui-surface);
+}
+.ui .map-pin.is-active {
+  background: var(--ui-tint);
+  color: var(--ui-on-tint);
+  transform: scale(1.18);
+}
+.ui .map-pin.tone-dot.is-active {
+  background: var(--sys-red);
+  transform: scale(1.35);
+}
+.ui .leaflet-tooltip {
+  background: var(--ui-surface);
+  color: var(--ui-label);
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+}
+.ui .leaflet-tooltip-top::before {
+  border-top-color: var(--ui-surface);
+}
+.ui .leaflet-control-attribution {
+  font-size: 10px;
+  background: color-mix(in srgb, var(--ui-surface) 80%, transparent);
+  color: var(--ui-label-2);
+}
+.ui .leaflet-control-attribution a {
+  color: var(--ui-tint);
+}
+.ui .leaflet-bar a {
+  background: var(--ui-surface);
+  color: var(--ui-label);
+  border-color: var(--ui-separator);
+}
+/* Koyu modda harita karolarını koyulaştır (açık OSM karolarını ters çevirip tonunu koru) */
+.ui[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88);
+}
+@media (prefers-color-scheme: dark) {
+  .ui:not([data-theme="light"]) .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88);
+  }
+}

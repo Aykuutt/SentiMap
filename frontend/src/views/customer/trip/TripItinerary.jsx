@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown, Check, Clock, Copy, GraduationCap, Info, Plus, Share2, TicketCheck, TramFront, Trash2, Utensils,
 } from 'lucide-react';
-import { Badge, Button, Card, Sheet, TextField, cx } from '../../../ui/ui';
-import { INTERESTS } from './data';
+import { Badge, Button, Card, IconTile, Sheet, TextField, cx } from '../../../ui/ui';
+import { INTERESTS, categoryStyle } from './data';
 
 const Meta = ({ icon: Icon, children }) =>
   children ? (
@@ -184,7 +184,12 @@ export const TripItinerary = ({ plan, preferences, selectedRouteId, onSelectRout
                         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                           <Meta icon={Clock}>{s.best_time}</Meta>
                           <Meta icon={TicketCheck}>{s.cost}</Meta>
-                          {s.category && <span className="text-[13px] text-label-3">{s.category}</span>}
+                          {s.category && (
+                            <span className="inline-flex items-center gap-1.5 text-[13px] text-label-2">
+                              <IconTile icon={categoryStyle(s.category).icon} color={categoryStyle(s.category).color} size={18} />
+                              {s.category}
+                            </span>
+                          )}
                         </div>
                       </div>
                       <button

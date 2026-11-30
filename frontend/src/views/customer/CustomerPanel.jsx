@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { MapPin, Route } from 'lucide-react';
-import { SegmentedControl, cx } from '../../ui/ui';
+import { IconTile, SegmentedControl, cx } from '../../ui/ui';
 import { TripPlanner } from './trip/TripPlanner';
 import { PlaceExplorer } from './PlaceExplorer';
 
 const SECTIONS = [
-  { value: 'trip', label: 'Gezi Planla', icon: Route, subtitle: 'Tercihlerinize göre yapay zekâ destekli gezi rotası' },
-  { value: 'places', label: 'Mekan Keşfet', icon: MapPin, subtitle: 'Yakındaki mekanlar ve müşteri yorumlarının özeti' },
+  { value: 'trip', label: 'Gezi Planla', icon: Route, color: 'blue', subtitle: 'Tercihlerinize göre yapay zekâ destekli gezi rotası' },
+  { value: 'places', label: 'Mekan Keşfet', icon: MapPin, color: 'red', subtitle: 'Yakındaki mekanlar ve müşteri yorumlarının özeti' },
 ];
 
-export const CustomerPanel = ({ currentUser, isLoaded }) => {
+export const CustomerPanel = ({ currentUser, caps }) => {
   const [section, setSection] = useState(() => localStorage.getItem('sentimap_customer_section') || 'trip');
   const go = (value) => {
     setSection(value);
@@ -31,11 +31,11 @@ export const CustomerPanel = ({ currentUser, isLoaded }) => {
                   onClick={() => go(item.value)}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'press flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[14px] font-medium',
-                    active ? 'bg-control text-label' : 'text-label-2 hover:bg-control hover:text-label'
+                    'press flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-[14px] font-medium',
+                    active ? 'bg-control text-label' : 'text-label hover:bg-control'
                   )}
                 >
-                  <item.icon size={17} strokeWidth={1.9} className={active ? 'text-tint' : ''} aria-hidden="true" />
+                  <IconTile icon={item.icon} color={item.color} size={26} />
                   {item.label}
                 </button>
               </li>
@@ -46,16 +46,21 @@ export const CustomerPanel = ({ currentUser, isLoaded }) => {
 
       <div className="min-w-0 flex-1">
         <header className="mb-6">
-          {firstName && <p className="mb-1 text-[13px] text-label-2">Merhaba, {firstName}</p>}
-          <h1 className="title-large text-label">{current.label}</h1>
-          <p className="mt-1 text-[15px] text-label-2">{current.subtitle}</p>
+          <div className="flex items-center gap-4">
+            <IconTile icon={current.icon} color={current.color} size={52} className="hidden sm:inline-flex" />
+            <div className="min-w-0">
+              {firstName && <p className="mb-0.5 text-[13px] text-label-2">Merhaba, {firstName}</p>}
+              <h1 className="title-large text-label">{current.label}</h1>
+            </div>
+          </div>
+          <p className="mt-2 text-[15px] text-label-2">{current.subtitle}</p>
         </header>
 
         <div className="mb-5 lg:hidden">
           <SegmentedControl label="Bölüm" value={section} onChange={go} options={SECTIONS} className="w-full" />
         </div>
 
-        {section === 'trip' ? <TripPlanner isLoaded={isLoaded} /> : <PlaceExplorer isLoaded={isLoaded} />}
+        {section === 'trip' ? <TripPlanner /> : <PlaceExplorer caps={caps} />}
       </div>
     </div>
   );

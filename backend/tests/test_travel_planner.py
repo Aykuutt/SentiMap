@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -11,7 +12,6 @@ from app.services import travel_planner  # noqa: E402
 class TravelPlannerTests(unittest.TestCase):
     def setUp(self):
         self._key = os.environ.pop('GEMINI_API_KEY', None)
-        travel_planner._model = None
 
     def tearDown(self):
         if self._key is not None:
@@ -42,6 +42,23 @@ class TravelPlannerTests(unittest.TestCase):
         self.assertEqual([s['step'] for s in stops], [1, 2])
         self.assertIsNone(stops[0]['latitude'])
         self.assertEqual(stops[1]['transit_lines'], ['M2'])
+
+
+    def test_uses_gemini_when_key_present(self):
+        fake = {'city_name': 'Mardin', 'assistant_chat_response': 'Hazır!', 'route_options': [
+            {'option_id': 1, 'option_name': 'Taş evler', 'itinerary': [{'name': 'Zinciriye Medresesi', 'latitude': 37.31, 'longitude': 40.73}]}
+        ]}
+        with mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'k', 'GEMINI_MODEL': 'test-model'}),                 mock.patch('app.services.ai_client.generate_json', return_value=fake) as gen:
+            plan = travel_planner.generate_plan({'city_name': 'Mardin'})
+        self.assertEqual(plan['source'], 'gemini')
+        self.assertEqual(plan['assistant_message'], 'Hazır!')
+        self.assertIn('Mardin', gen.call_args.args[0])
+
+    def test_falls_back_to_sample_when_gemini_fails(self):
+        from app.services import ai_client
+        with mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'k'}),                 mock.patch('app.services.ai_client.generate_json', side_effect=ai_client.AIError('kota')):
+            plan = travel_planner.generate_plan({'city_name': 'Bursa'})
+        self.assertEqual(plan['source'], 'sample')
 
 
 if __name__ == '__main__':

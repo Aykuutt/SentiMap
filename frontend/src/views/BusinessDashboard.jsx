@@ -4,13 +4,25 @@ import {
   MessageSquareText, RotateCw, Trophy,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { Badge, Button, Card, EmptyState, SegmentedControl, Skeleton, cx } from '../ui/ui';
+import { Badge, Button, Card, EmptyState, HeroCard, IconTile, SegmentedControl, Skeleton, cx } from '../ui/ui';
 import {
   ActionsSection, CompetitorsSection, NAV_ITEMS, OverviewSection, ReviewsSection,
 } from './business/sections';
 import { AddReviewsSheet, parseReviewLines, reviewsToText } from './business/AddReviewsSheet';
 
 const NAV_ICONS = { overview: LayoutGrid, reviews: MessageSquareText, competitors: Trophy, actions: ListChecks };
+const NAV_COLORS = { overview: 'blue', reviews: 'green', competitors: 'orange', actions: 'purple' };
+
+// İşletme monogramı: baş harf, kategoriye göre renkli kutu
+const Monogram = ({ name, category }) => (
+  <span
+    className="icon-tile h-14 w-14 rounded-[16px] text-[24px] font-semibold md:h-16 md:w-16 md:text-[28px]"
+    style={{ '--tile': `var(--sys-${category === 'Kafe' ? 'brown' : 'orange'})` }}
+    aria-hidden="true"
+  >
+    {(name || '?').trim().charAt(0).toLocaleUpperCase('tr-TR')}
+  </span>
+);
 
 const manualReviewsKey = (name) => `sentimap_manual_reviews::${name}`;
 const doneActionsKey = (bizKey) => `sentimap_actions_done::${bizKey}`;
@@ -23,24 +35,7 @@ const readJSON = (key, fallback) => {
   }
 };
 
-// Google Places'tan işletme ayrıntılarını (yorumlar dahil) getirir
-const fetchPlaceDetails = (placeId) =>
-  new Promise((resolve, reject) => {
-    if (!window.google?.maps?.places) {
-      reject(new Error('Google Haritalar yüklenemedi. VITE_MAPS_API_KEY tanımlı mı?'));
-      return;
-    }
-    const service = new window.google.maps.places.PlacesService(document.createElement('div'));
-    service.getDetails(
-      { placeId, fields: ['name', 'formatted_address', 'types', 'rating', 'user_ratings_total', 'reviews', 'geometry'] },
-      (place, status) => {
-        if (status === window.google.maps.places.PlacesServiceStatus.OK && place) resolve(place);
-        else reject(new Error(`Google işletme bilgisini vermedi (${status}). API anahtarını ve Places API iznini kontrol edin.`));
-      }
-    );
-  });
-
-export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
+export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
   const placeId = currentUser?.businessId && currentUser.businessId !== 'manual-business' ? currentUser.businessId : null;
   const fallbackName = currentUser?.businessName || 'İşletmem';
 
@@ -55,6 +50,9 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
     address: null,
     rating: null,
     totalRatings: null,
+    lat: null,
+    lng: null,
+    photo: null,
     source: placeId ? 'google' : 'manual',
   });
   const [analysis, setAnalysis] = useState(null);
@@ -71,51 +69,38 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
     return result;
   }, []);
 
-  // Google'a bağlı işletme: ayrıntıları çek, yorumları analiz et, rakipleri başlat
+  // Google'a bağlı işletme: ayrıntıları ve yorumları backend üzerinden çek, analiz et
   useEffect(() => {
-    if (!placeId || !isLoaded) return;
+    if (!placeId || caps?.loading) return;
     let cancelled = false;
 
     (async () => {
       try {
-        const place = await fetchPlaceDetails(placeId);
+        if (!caps?.places) throw new Error('Google Places anahtarı tanımlı değil. Yorumları elle ekleyebilirsiniz.');
+        const place = await api.placeDetails(placeId);
         if (cancelled) return;
-        const category = place.types?.includes('cafe') ? 'Kafe' : 'Restoran';
         setBusiness({
           name: place.name,
-          category,
-          address: place.formatted_address || null,
+          category: place.category,
+          address: place.full_address || place.address || null,
           rating: place.rating ?? null,
-          totalRatings: place.user_ratings_total ?? null,
+          totalRatings: place.total_ratings ?? null,
+          lat: place.lat,
+          lng: place.lng,
+          photo: place.photo || null,
           source: 'google',
         });
+        setCompetitor({ status: 'idle' });
 
-        const reviews = place.reviews || [];
-        if (!reviews.length) {
+        if (!place.reviews?.length) {
           setStatus('needs-reviews');
           return;
         }
-        await runAnalysis(reviews, place.name, category);
-        if (cancelled) return;
-        setStatus('ready');
-
-        const lat = place.geometry?.location?.lat();
-        const lng = place.geometry?.location?.lng();
-        if (lat != null && lng != null) {
-          setCompetitor({ status: 'loading' });
-          api
-            .analyzeCompetitors(placeId, place.name, place.rating ?? 0, lat, lng, category)
-            .then((d) => !cancelled && setCompetitor({ status: 'ready', ranking: d.ranking, summary: d.regional_summary }))
-            .catch((err) =>
-              !cancelled &&
-              setCompetitor({ status: 'error', message: err?.response?.data?.message || 'Rakip servisine ulaşılamadı.' })
-            );
-        } else {
-          setCompetitor({ status: 'error', message: 'İşletmenin konumu alınamadı.' });
-        }
+        await runAnalysis(place.reviews, place.name, place.category);
+        if (!cancelled) setStatus('ready');
       } catch (err) {
         if (cancelled) return;
-        setError(err.message || 'Veriler yüklenemedi.');
+        setError(api.errorMessage(err, err.message || 'Veriler yüklenemedi.'));
         setStatus('error');
       }
     })();
@@ -123,7 +108,24 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
     return () => {
       cancelled = true;
     };
-  }, [placeId, isLoaded, reloadKey, runAnalysis]);
+  }, [placeId, caps?.loading, caps?.places, reloadKey, runAnalysis]);
+
+  // Rakip analizi pahalıdır (6 işletmenin yorumları): yalnızca Rakipler bölümü ilk açıldığında çalışır
+  const loadCompetitors = useCallback(async () => {
+    if (business.source !== 'google' || business.lat == null) return;
+    setCompetitor({ status: 'loading' });
+    try {
+      const d = await api.analyzeCompetitors(placeId, business.name, business.rating ?? 0, business.lat, business.lng, business.category);
+      setCompetitor({ status: 'ready', ranking: d.ranking, summary: d.regional_summary, source: d.source });
+    } catch (err) {
+      setCompetitor({ status: 'error', message: api.errorMessage(err, 'Rakip servisine ulaşılamadı.') });
+    }
+  }, [business, placeId]);
+
+  const openSection = (value) => {
+    setSection(value);
+    if (value === 'competitors' && competitor.status === 'idle') loadCompetitors();
+  };
 
   // Elle eklenen yorumları analiz et (olay işleyicilerinden çağrılır)
   const analyzeManual = useCallback(
@@ -220,14 +222,14 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
               <li key={item.value}>
                 <button
                   type="button"
-                  onClick={() => setSection(item.value)}
+                  onClick={() => openSection(item.value)}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'press flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[14px] font-medium',
-                    active ? 'bg-control text-label' : 'text-label-2 hover:bg-control hover:text-label'
+                    'press flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-[14px] font-medium',
+                    active ? 'bg-control text-label' : 'text-label hover:bg-control'
                   )}
                 >
-                  <Icon size={17} strokeWidth={1.9} className={active ? 'text-tint' : ''} aria-hidden="true" />
+                  <IconTile icon={Icon} color={NAV_COLORS[item.value]} size={26} />
                   <span className="flex-1">{item.label}</span>
                   {count ? <span className="text-[12px] text-label-3 tnum">{count}</span> : null}
                 </button>
@@ -239,9 +241,9 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
           <button
             type="button"
             onClick={onLogout}
-            className="press flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[14px] text-label-2 hover:bg-control hover:text-label"
+            className="press flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-[14px] text-label hover:bg-control"
           >
-            <ArrowLeftRight size={16} strokeWidth={1.9} aria-hidden="true" />
+            <IconTile icon={ArrowLeftRight} color="gray" size={26} />
             Başka işletme seç
           </button>
         </div>
@@ -249,9 +251,21 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
 
       <div className="min-w-0 flex-1">
         {/* Başlık */}
-        <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        {business.photo && (
+          <figure className="rise relative mb-4 aspect-[21/8] overflow-hidden rounded-[18px] bg-surface-2">
+            <img src={api.placePhotoUrl(business.photo.name, 1400)} alt={`${business.name} fotoğrafı`} className="h-full w-full object-cover" />
+            {business.photo.attributions?.length > 0 && (
+              <figcaption className="absolute bottom-2 right-3 rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white">
+                Fotoğraf: {business.photo.attributions.join(', ')}
+              </figcaption>
+            )}
+          </figure>
+        )}
+        <HeroCard a={business.category === 'Kafe' ? 'brown' : 'orange'} b="blue" className="rise mb-6 flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between md:p-6">
+          <div className="flex min-w-0 items-center gap-4">
+          <Monogram name={business.name} category={business.category} />
           <div className="min-w-0">
-            <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[13px] text-label-2">
+            <div className="mb-1 flex flex-wrap items-center gap-2 text-[13px] text-label-2">
               <span>{business.category}</span>
               <span aria-hidden="true">·</span>
               <Badge tone={isManual ? 'neutral' : 'tint'}>{isManual ? 'Elle eklenen yorumlar' : 'Google yorumları'}</Badge>
@@ -263,6 +277,7 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
                 <span className="truncate">{business.address}</span>
               </p>
             )}
+          </div>
           </div>
           <div className="flex shrink-0 gap-2">
             {isManual && status !== 'needs-reviews' && (
@@ -276,11 +291,11 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
               </Button>
             )}
           </div>
-        </header>
+        </HeroCard>
 
         {/* Bölüm seçici (dar ekran) */}
         <div className="-mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
-          <SegmentedControl size="sm" label="Bölüm" value={section} onChange={setSection} options={NAV_ITEMS} className="min-w-full" />
+          <SegmentedControl size="sm" label="Bölüm" value={section} onChange={openSection} options={NAV_ITEMS} className="min-w-full" />
         </div>
 
         {status === 'loading' && <DashboardSkeleton />}
@@ -289,6 +304,7 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
           <Card>
             <EmptyState
               icon={CloudOff}
+              color="gray"
               title="Veriler yüklenemedi"
               action={
                 <div className="flex flex-wrap justify-center gap-2">
@@ -306,6 +322,7 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
           <Card>
             <EmptyState
               icon={MessageSquareText}
+              color="green"
               title="Analiz için yorum ekleyin"
               action={
                 <Button variant="primary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>
@@ -323,12 +340,12 @@ export const BusinessDashboard = ({ currentUser, isLoaded, onLogout }) => {
         {status === 'ready' && analysis && (
           <>
             {section === 'overview' && (
-              <OverviewSection business={business} analysis={analysis} actions={actions} onNavigate={setSection} />
+              <OverviewSection business={business} analysis={analysis} actions={actions} onNavigate={openSection} />
             )}
             {section === 'reviews' && (
               <ReviewsSection analysis={analysis} />
             )}
-            {section === 'competitors' && <CompetitorsSection business={business} competitor={competitor} />}
+            {section === 'competitors' && <CompetitorsSection business={business} competitor={competitor} onRetry={loadCompetitors} />}
             {section === 'actions' && (
               <ActionsSection actions={actions} source={analysis.suggestions_source} onToggle={toggleAction} />
             )}

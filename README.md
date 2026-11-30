@@ -32,23 +32,43 @@ Tarayıcıda **http://localhost:5173** adresini açın. Tek terminalde iki sunuc
 
 ## Yapılandırma
 
-Tüm ayarlar proje kökündeki **tek `.env` dosyasında** (hem frontend hem backend okur). Anahtarlar olmadan da uygulama çalışır; işletme panelinde yorumları elle yapıştırarak analiz yapılabilir.
+Tüm ayarlar proje kökündeki **tek `.env` dosyasında**. Anahtarlar yalnızca backend'de kalır, tarayıcıya gönderilmez. Anahtarlar olmadan da uygulama çalışır: haritalar OpenStreetMap ile çizilir, işletme panelinde yorumlar elle yapıştırılarak analiz edilir.
 
-| Değişken | Ne için |
-| --- | --- |
-| `VITE_MAPS_API_KEY` | Google Maps / Places: harita, işletme yorumları, rakip analizi |
-| `GEMINI_API_KEY` | Yoruma özel aksiyon önerileri ve rakip özetleri |
-| `DATABASE_URL` | Varsayılan yerel SQLite; üretimde PostgreSQL adresi |
+| Değişken | Ne için | Ücret |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Gezi planı, yoruma özel öneriler, rakip özetleri | Ücretsiz katman (kart gerekmez, günlük kota var) |
+| `GEMINI_MODEL` | İsteğe bağlı model adı; boşsa `gemini-flash-latest` | — |
+| `GOOGLE_PLACES_API_KEY` | İşletme arama, Google yorumları, mekan keşfi, rakip analizi | Aylık ücretsiz kota; faturalandırma hesabı (kart) gerekir |
+| `DATABASE_URL` | Varsayılan yerel SQLite; üretimde PostgreSQL | — |
 
-`.env` git'e eklenmez; anahtarlarınızı yalnızca bu dosyaya yazın.
+`.env` git'e eklenmez; anahtarlarınızı yalnızca bu dosyaya yazın. Değiştirdikten sonra `npm run dev`'i yeniden başlatın.
+
+### Gemini anahtarı (ücretsiz)
+
+1. https://aistudio.google.com adresinde Google hesabınızla oturum açın.
+2. **Get API key → Create API key** ile anahtar oluşturun.
+3. `.env` içinde `GEMINI_API_KEY=` satırına yapıştırın.
+
+Ücretsiz katmanın günlük istek sınırı vardır (AI Studio'daki rate limit sayfasından görülebilir) ve ücretsiz kullanımda gönderilen içerik Google tarafından ürün geliştirmede kullanılabilir.
+
+### Google Places anahtarı
+
+1. https://console.cloud.google.com adresinde yeni bir proje oluşturun ve faturalandırma hesabı bağlayın.
+2. **APIs & Services → Library** bölümünden **Places API (New)**'i etkinleştirin. (Eski "Places API" gerekmez.)
+3. **APIs & Services → Credentials → Create credentials → API key** ile anahtar oluşturun.
+4. Anahtarı düzenleyip **API restrictions** kısmında yalnızca **Places API (New)**'i seçin.
+5. **Places API (New) → Quotas** bölümünden günlük istek sınırı koyun; **Billing → Budgets & alerts** ile bütçe uyarısı ekleyin.
+6. `.env` içinde `GOOGLE_PLACES_API_KEY=` satırına yapıştırın.
+
+Maliyeti düşük tutmak için uygulama liste aramalarında yorum istemez. Yorumlar yalnızca bir işletme açıldığında çekilir, rakip analizi de yalnızca **Rakipler** sekmesi açıldığında çalışır.
 
 ## Dağıtım (tek servis)
 
 Kökteki `Dockerfile` frontend'i derler ve Flask ile birlikte tek imajda paketler:
 
 ```bash
-docker build -t sentimap --build-arg VITE_MAPS_API_KEY=... .
-docker run -p 8080:8080 -e GEMINI_API_KEY=... -e VITE_MAPS_API_KEY=... sentimap
+docker build -t sentimap .
+docker run -p 8080:8080 -e GEMINI_API_KEY=... -e GOOGLE_PLACES_API_KEY=... sentimap
 ```
 
 ## Proje yapısı

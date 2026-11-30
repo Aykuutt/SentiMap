@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { CloudOff, SlidersHorizontal } from 'lucide-react';
+import { CalendarDays, CloudOff, Gauge, MapPin, Route, SlidersHorizontal, Wallet } from 'lucide-react';
 import { api } from '../../../services/api';
-import { Button, Card, EmptyState, SegmentedControl, Skeleton } from '../../../ui/ui';
+import { Button, Card, EmptyState, HeroCard, SegmentedControl, Skeleton } from '../../../ui/ui';
+import { cityColors } from './data';
 import { DEFAULT_PREFS, TripQuiz } from './TripQuiz';
 import { TripItinerary } from './TripItinerary';
 import { RouteMap } from './RouteMap';
@@ -37,7 +38,7 @@ const load = () => {
 const stopsOf = (plan, routeId) =>
   (plan?.route_options.find((o) => o.option_id === routeId) || plan?.route_options[0])?.itinerary || [];
 
-export const TripPlanner = ({ isLoaded }) => {
+export const TripPlanner = () => {
   const [saved] = useState(load);
   const [prefs, setPrefs] = useState(saved.prefs || null);
   const [plan, setPlan] = useState(saved.plan || null);
@@ -121,11 +122,18 @@ export const TripPlanner = ({ isLoaded }) => {
   }
 
   const stops = stopsOf(plan, routeId);
-  const summary = [prefs?.days_count && `${prefs.days_count} gün`, prefs?.tempo, prefs?.budget, prefs?.companion].filter(Boolean);
+  const colors = cityColors(plan.city_name);
+  const stats = [
+    prefs?.days_count && [CalendarDays, `${prefs.days_count} gün`],
+    [Route, `${plan.route_options.length} rota`],
+    [MapPin, `${stops.length} durak`],
+    prefs?.tempo && [Gauge, `${prefs.tempo} tempo`],
+    prefs?.budget && [Wallet, prefs.budget],
+  ].filter(Boolean);
 
   const map = (
     <Card className="p-2">
-      <RouteMap stops={stops} activeStep={activeStep} onSelectStep={setActiveStep} isLoaded={isLoaded} />
+      <RouteMap stops={stops} activeStep={activeStep} onSelectStep={setActiveStep} />
     </Card>
   );
   const chat = <TripChat messages={messages} onSend={handleSend} busy={busy} />;
@@ -145,13 +153,25 @@ export const TripPlanner = ({ isLoaded }) => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="title-2 text-label">{plan.city_name} gezisi</h2>
-          <p className="mt-0.5 text-[14px] text-label-2">{summary.join(' · ')}</p>
+      <HeroCard a={colors.a} b={colors.b} className="rise p-5 md:p-7">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium text-label-2">{colors.tagline || 'Gezi planınız'}</p>
+            <h2 className="title-large mt-1 text-label">{plan.city_name}</h2>
+          </div>
+          <Button variant="secondary" icon={SlidersHorizontal} onClick={() => setEditing(true)} className="self-start bg-surface/70 backdrop-blur">
+            Tercihleri düzenle
+          </Button>
         </div>
-        <Button variant="secondary" icon={SlidersHorizontal} onClick={() => setEditing(true)}>Tercihleri düzenle</Button>
-      </div>
+        <ul className="mt-5 flex flex-wrap gap-2">
+          {stats.map(([Icon, text]) => (
+            <li key={text} className="inline-flex items-center gap-1.5 rounded-full bg-surface/70 px-3 py-1.5 text-[13px] font-medium text-label backdrop-blur">
+              <Icon size={14} strokeWidth={2} className="text-label-2" aria-hidden="true" />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </HeroCard>
 
       {error && <ErrorBanner message={error} />}
 
@@ -191,6 +211,6 @@ export const TripPlanner = ({ isLoaded }) => {
 
 const ErrorBanner = ({ message }) => (
   <Card>
-    <EmptyState icon={CloudOff} title="Plan oluşturulamadı">{message}</EmptyState>
+    <EmptyState icon={CloudOff} color="gray" title="Plan oluşturulamadı">{message}</EmptyState>
   </Card>
 );

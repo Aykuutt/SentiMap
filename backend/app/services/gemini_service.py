@@ -1,22 +1,13 @@
-import os
-import json
-import google.generativeai as genai
+"""İşletme yorumları için Gemini destekli aksiyon önerileri."""
+from app.services import ai_client
 
-# Attempt to configure Gemini AI
-api_key = os.environ.get('GEMINI_API_KEY')
-if api_key:
-    genai.configure(api_key=api_key)
-    # Using the recommended model for text tasks
-    model = genai.GenerativeModel('gemini-1.5-flash')
-else:
-    model = None
 
 def analyze_with_gemini(reviews, business_name, category, competitors):
     """
     Uses Gemini AI to analyze reviews and compare against competitors.
     Returns a JSON string containing the analysis structure.
     """
-    if not model:
+    if not ai_client.is_configured():
         return None
         
     try:
@@ -59,18 +50,9 @@ Lütfen bu verileri inceleyerek şu JSON formatında bir çıktı üret. SADECE 
 
 Tavsiyeler mutlaka yorumlardaki detaylara (varsa) ve rakiplerin durumuna atıfta bulunmalı. En az 3 tavsiye üret. Eğer yorum sayısı azsa genel geçerli ama etkili B2B büyüme tavsiyeleri ver.
 """
-        response = model.generate_content(prompt)
-        text = response.text.strip()
-        
-        # Remove markdown blocks if Gemini outputs them despite instructions
-        if text.startswith('```json'):
-            text = text[7:]
-        if text.startswith('```'):
-            text = text[3:]
-        if text.endswith('```'):
-            text = text[:-3]
-            
-        result = json.loads(text.strip())
+        result = ai_client.generate_json(prompt)
+        if not isinstance(result, dict) or not result.get('suggestions'):
+            return None
         return result
     except Exception as e:
         print(f"Gemini AI Analysis Error: {e}")

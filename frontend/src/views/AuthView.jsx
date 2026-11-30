@@ -1,19 +1,18 @@
 import { useState } from 'react';
-import { BarChart3, ChevronLeft, MapPin, MessageSquareText, Route, Search, Store } from 'lucide-react';
+import { BarChart3, ChevronLeft, Landmark, MapPin, MessageSquareText, Route, Search, Store, UtensilsCrossed, Waves } from 'lucide-react';
 import { api } from '../services/api';
-import { Button, Card, OptionCard, SegmentedControl, Skeleton, TextField, cx } from '../ui/ui';
+import { Button, Card, IconTile, OptionCard, SegmentedControl, Skeleton, TextField, cx } from '../ui/ui';
 
-const HAS_MAPS_KEY = Boolean(import.meta.env.VITE_MAPS_API_KEY);
 const DEMO_PIN = '1234';
 
 const FEATURES = {
   customer: [
-    { icon: Route, title: 'Gezi planla', text: 'Tercihlerinize göre üç alternatif rota ve asistanla düzenleme.' },
-    { icon: MapPin, title: 'Mekan keşfet', text: 'Yakındaki mekanların müşteri yorumlarını tek bakışta görün.' },
+    { icon: Route, color: 'blue', title: 'Gezi planla', text: 'Tercihlerinize göre üç alternatif rota ve asistanla düzenleme.' },
+    { icon: MapPin, color: 'red', title: 'Mekan keşfet', text: 'Yakındaki mekanların müşteri yorumlarını tek bakışta görün.' },
   ],
   business: [
-    { icon: MessageSquareText, title: 'Yorum analizi', text: 'Müşterilerin neyi sevip neden şikâyet ettiğini görün.' },
-    { icon: BarChart3, title: 'Aksiyon planı', text: 'Yorumlardan çıkan önerileri adım adım takip edin.' },
+    { icon: MessageSquareText, color: 'green', title: 'Yorum analizi', text: 'Müşterilerin neyi sevip neden şikâyet ettiğini görün.' },
+    { icon: BarChart3, color: 'purple', title: 'Aksiyon planı', text: 'Yorumlardan çıkan önerileri adım adım takip edin.' },
   ],
 };
 
@@ -37,31 +36,14 @@ const CustomerForm = ({ onAuthSuccess }) => {
 };
 
 /* ------------------------------ İşletme ------------------------------ */
-const searchPlaces = (query) =>
-  new Promise((resolve) => {
-    if (!window.google?.maps?.places) return resolve(null);
-    const service = new window.google.maps.places.PlacesService(document.createElement('div'));
-    service.textSearch({ query, type: 'restaurant' }, (results, status) => {
-      if (status === window.google.maps.places.PlacesServiceStatus.OK && results) {
-        resolve(
-          results.slice(0, 8).map((p) => ({
-            id: p.place_id,
-            name: p.name,
-            address: p.formatted_address || '',
-            category: p.types?.includes('cafe') ? 'Kafe' : 'Restoran',
-          }))
-        );
-      } else resolve(status === 'ZERO_RESULTS' ? [] : null);
-    });
-  });
-
-const BusinessForm = ({ onAuthSuccess, isLoaded }) => {
-  const canSearch = HAS_MAPS_KEY && isLoaded;
+const BusinessForm = ({ onAuthSuccess, caps }) => {
+  const canSearch = Boolean(caps?.places);
   const [step, setStep] = useState('find'); // find | pin
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('');
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState('');
   const [business, setBusiness] = useState(null);
   const [manualCategory, setManualCategory] = useState('Restoran');
   const [pin, setPin] = useState('');
@@ -71,9 +53,15 @@ const BusinessForm = ({ onAuthSuccess, isLoaded }) => {
     e.preventDefault();
     if (!query.trim()) return;
     setSearching(true);
-    const found = await searchPlaces(`${query} ${city}`.trim());
-    setSearching(false);
-    setResults(found ?? []);
+    setSearchError('');
+    try {
+      setResults(await api.searchPlaces(`${query} ${city}`.trim()));
+    } catch (err) {
+      setResults([]);
+      setSearchError(api.errorMessage(err, 'Google araması yapılamadı.'));
+    } finally {
+      setSearching(false);
+    }
   };
 
   const continueManually = () => {
@@ -158,7 +146,7 @@ const BusinessForm = ({ onAuthSuccess, isLoaded }) => {
             </div>
             <Button variant="primary" className="w-full" disabled={!query.trim()} onClick={continueManually}>Devam et</Button>
             <p className="text-center text-[12px] leading-relaxed text-label-3">
-              Google Maps anahtarı tanımlı olmadığı için işletme elle eklenir; yorumları panelde yapıştırabilirsiniz.
+              Google Places anahtarı tanımlı olmadığı için işletme elle eklenir; yorumları panelde yapıştırabilirsiniz.
             </p>
           </>
         )}
@@ -194,7 +182,9 @@ const BusinessForm = ({ onAuthSuccess, isLoaded }) => {
               ))}
             </ul>
           ) : (
-            <p className="text-center text-[14px] text-label-2">Sonuç bulunamadı.</p>
+            <p className={cx('text-center text-[14px]', searchError ? 'text-negative' : 'text-label-2')}>
+              {searchError || 'Sonuç bulunamadı.'}
+            </p>
           )}
           <button type="button" onClick={continueManually} className="w-full text-center text-[14px] font-medium text-tint">
             Listede yok mu? Elle devam edin
@@ -205,13 +195,87 @@ const BusinessForm = ({ onAuthSuccess, isLoaded }) => {
   );
 };
 
+/* ------------------------------ Önizleme ------------------------------ */
+// Giriş ekranındaki dekoratif uygulama önizlemesi (örnek görünüm; gerçek veri değildir)
+const PreviewCard = ({ className, children }) => (
+  <div className={cx('card p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)]', className)}>{children}</div>
+);
+
+const TripPreview = () => (
+  <div className="relative h-[21.5rem]">
+    <PreviewCard className="float-a absolute left-0 top-0 w-[17.5rem]">
+      <p className="text-[12px] text-label-2">İstanbul gezisi · 2 gün</p>
+      <p className="headline mt-0.5 text-label">Klasik ve ikonik</p>
+      <svg viewBox="0 0 240 70" className="mt-3 w-full" aria-hidden="true">
+        <polyline points="24,50 110,20 210,44" fill="none" stroke="var(--ui-tint)" strokeOpacity="0.45" strokeWidth="2" strokeLinecap="round" />
+        {[[24, 50, 1], [110, 20, 2], [210, 44, 3]].map(([x, y, n]) => (
+          <g key={n}>
+            <circle cx={x} cy={y} r="10" fill={n === 1 ? 'var(--ui-tint)' : 'var(--ui-surface)'} stroke="var(--ui-tint)" strokeWidth="2" />
+            <text x={x} y={y} dy="0.35em" textAnchor="middle" fontSize="10" fontWeight="600" fill={n === 1 ? '#fff' : 'var(--ui-tint)'}>{n}</text>
+          </g>
+        ))}
+      </svg>
+      <ul className="mt-2 space-y-2">
+        {[[Landmark, 'brown', 'Sultanahmet', '09:30'], [UtensilsCrossed, 'orange', 'Karaköy', '12:30'], [Waves, 'teal', 'Kadıköy sahili', '17:30']].map(([Icon, color, name, time]) => (
+          <li key={name} className="flex items-center gap-2.5 text-[13px]">
+            <IconTile icon={Icon} color={color} size={22} />
+            <span className="flex-1 text-label">{name}</span>
+            <span className="text-label-3 tnum">{time}</span>
+          </li>
+        ))}
+      </ul>
+    </PreviewCard>
+    <PreviewCard className="float-b absolute bottom-0 right-0 w-[15rem]">
+      <div className="flex justify-end">
+        <span className="rounded-[16px] rounded-br-[5px] bg-tint px-3 py-1.5 text-[13px] text-on-tint">Daha ekonomik olsun</span>
+      </div>
+      <div className="mt-2 flex">
+        <span className="rounded-[16px] rounded-bl-[5px] bg-control px-3 py-1.5 text-[13px] text-label">Ücretsiz müzeleri öne aldım.</span>
+      </div>
+    </PreviewCard>
+  </div>
+);
+
+const BusinessPreview = () => (
+  <div className="relative h-[21.5rem]">
+    <PreviewCard className="float-a absolute left-0 top-0 w-[17.5rem]">
+      <p className="text-[12px] text-label-2">Duygu skoru</p>
+      <p className="mt-0.5 flex items-baseline gap-1">
+        <span className="text-[40px] font-bold leading-none tracking-[-0.03em] text-label">82</span>
+        <span className="text-[14px] text-label-3">/ 100</span>
+      </p>
+      <div className="mt-3 flex h-5 gap-[2px]" aria-hidden="true">
+        <span className="rounded-[4px]" style={{ flex: 70, background: 'var(--viz-pos)' }} />
+        <span className="rounded-[4px]" style={{ flex: 18, background: 'var(--viz-neu)' }} />
+        <span className="rounded-[4px]" style={{ flex: 12, background: 'var(--viz-neg)' }} />
+      </div>
+      <div className="mt-2 flex gap-3 text-[11px] text-label-2">
+        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-[2px]" style={{ background: 'var(--viz-pos)' }} />Olumlu</span>
+        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-[2px]" style={{ background: 'var(--viz-neu)' }} />Nötr</span>
+        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-[2px]" style={{ background: 'var(--viz-neg)' }} />Olumsuz</span>
+      </div>
+    </PreviewCard>
+    <PreviewCard className="float-b absolute bottom-0 right-0 w-[16rem]">
+      <p className="mb-2 text-[12px] text-label-2">Müşterilerin söyledikleri</p>
+      <ul className="flex flex-wrap gap-1.5 text-[12px]">
+        {[['Lezzetli', 12], ['Güler yüzlü', 8], ['Taze', 6], ['Geç geldi', 3]].map(([w, n]) => (
+          <li key={w} className="rounded-full bg-control px-2 py-0.5 text-label">
+            {w} <span className="text-label-3 tnum">{n}</span>
+          </li>
+        ))}
+      </ul>
+    </PreviewCard>
+  </div>
+);
+
 /* ------------------------------ Ekran ------------------------------ */
-export const AuthView = ({ onAuthSuccess, isLoaded }) => {
+export const AuthView = ({ onAuthSuccess, caps }) => {
   const [role, setRole] = useState('customer');
 
   return (
+    <div className="ambient flex flex-1">
     <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-10 px-4 py-10 md:px-8 lg:grid-cols-2 lg:gap-16 lg:py-16">
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div>
           <h1 className="text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.035em] text-label">
             Yorumları anlayın.
@@ -222,12 +286,13 @@ export const AuthView = ({ onAuthSuccess, isLoaded }) => {
             SentiMap, işletmelere müşteri yorumlarından içgörü, gezginlere kişisel gezi rotası sunar.
           </p>
         </div>
-        <ul className="space-y-4">
+        <div className="hidden max-w-[30rem] md:block" aria-hidden="true">
+          {role === 'customer' ? <TripPreview key="trip" /> : <BusinessPreview key="biz" />}
+        </div>
+        <ul className="space-y-4 md:hidden">
           {FEATURES[role].map((f) => (
             <li key={f.title} className="flex gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-control text-tint">
-                <f.icon size={19} strokeWidth={1.9} aria-hidden="true" />
-              </span>
+              <IconTile icon={f.icon} color={f.color} size={36} />
               <span>
                 <span className="block text-[15px] font-medium text-label">{f.title}</span>
                 <span className="block text-[14px] leading-snug text-label-2">{f.text}</span>
@@ -254,10 +319,11 @@ export const AuthView = ({ onAuthSuccess, isLoaded }) => {
           {role === 'customer' ? (
             <CustomerForm onAuthSuccess={onAuthSuccess} />
           ) : (
-            <BusinessForm onAuthSuccess={onAuthSuccess} isLoaded={isLoaded} />
+            <BusinessForm onAuthSuccess={onAuthSuccess} caps={caps} />
           )}
         </div>
       </Card>
+    </div>
     </div>
   );
 };

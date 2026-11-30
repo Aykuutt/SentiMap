@@ -1,9 +1,10 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, redirect, request
 from datetime import datetime, timedelta
 from app.models.user import Review, Business
 from app.services.gemini_service import analyze_with_gemini
 from app.services.competitor_analyzer import generate_ranking_report
 from app.services.travel_planner import generate_plan
+from app.services import ai_client, places_client
 from app.services.sentiment import analyze_text, sentiment_terms, tokenize, word_polarity
 
 
@@ -294,14 +295,11 @@ def analyze_competitors_route():
         report = generate_ranking_report(
             target_place_id, target_name, target_rating, lat, lng, category
         )
-        if report.get('status') != 'success':
-            return jsonify(report), 503
         return jsonify(report), 200
+    except places_client.PlacesError as e:
+        return jsonify({'status': 'error', 'message': str(e)}), e.status
     except Exception as e:
-        return jsonify({
-            'status': 'error',
-            'message': str(e)
-        }), 500
+        return jsonify({'status': 'error', 'message': f'Rakip analizi başarısız: {e}'}), 500
 
 
 @api_bp.route('/travel/plan', methods=['POST'])
@@ -324,3 +322,71 @@ def travel_plan_route():
         return jsonify(plan), 200
     except Exception as e:
         return jsonify({'status': 'error', 'message': f'Plan oluşturulamadı: {e}'}), 500
+
+
+# ----------------------------------------------------------------------------
+# Servis durumu ve Google Places (New) uç noktaları
+# ----------------------------------------------------------------------------
+@api_bp.route('/status', methods=['GET'])
+def services_status():
+    """Arayüz hangi özelliklerin açık olduğunu buradan öğrenir (anahtarların kendisi asla dönmez)."""
+    return jsonify({
+        'places': places_client.is_configured(),
+        'gemini': ai_client.is_configured(),
+        'gemini_model': ai_client.model_name() if ai_client.is_configured() else None,
+    }), 200
+
+
+def _places_error(e):
+    return jsonify({'status': 'error', 'message': str(e)}), e.status
+
+
+def _float_arg(name):
+    try:
+        return float(request.args.get(name))
+    except (TypeError, ValueError):
+        return None
+
+
+@api_bp.route('/places/search', methods=['GET'])
+def places_search():
+    query = (request.args.get('q') or '').strip()
+    if len(query) < 2:
+        return jsonify({'status': 'error', 'message': 'Arama metni çok kısa.'}), 400
+    try:
+        return jsonify({'places': places_client.search_text(query)}), 200
+    except places_client.PlacesError as e:
+        return _places_error(e)
+
+
+@api_bp.route('/places/nearby', methods=['GET'])
+def places_nearby():
+    lat, lng = _float_arg('lat'), _float_arg('lng')
+    if lat is None or lng is None:
+        return jsonify({'status': 'error', 'message': 'lat ve lng gerekli.'}), 400
+    try:
+        places = places_client.search_nearby(lat, lng, category=request.args.get('category', 'all'))
+        return jsonify({'places': places}), 200
+    except places_client.PlacesError as e:
+        return _places_error(e)
+
+
+@api_bp.route('/places/photo', methods=['GET'])
+def places_photo():
+    """Fotoğrafa yönlendirir; Google anahtarı tarayıcıya hiç gitmez."""
+    try:
+        width = max(100, min(1600, int(request.args.get('w', 800))))
+        return redirect(places_client.photo_url(request.args.get('name', ''), width), code=302)
+    except places_client.PlacesError as e:
+        return _places_error(e)
+    except ValueError:
+        return jsonify({'status': 'error', 'message': 'Geçersiz genişlik.'}), 400
+
+
+@api_bp.route('/places/<place_id>', methods=['GET'])
+def places_details(place_id):
+    try:
+        return jsonify(places_client.details(place_id)), 200
+    except places_client.PlacesError as e:
+        return _places_error(e)
+

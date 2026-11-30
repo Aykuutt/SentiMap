@@ -176,21 +176,47 @@ export const api = {
     }
   },
 
+  // ----------------------------------------------------
+  // SERVİS DURUMU VE GOOGLE PLACES (backend üzerinden; anahtar tarayıcıya gelmez)
+  // ----------------------------------------------------
+  getStatus: async () => {
+    try {
+      return (await apiClient.get('/status')).data;
+    } catch {
+      return { places: false, gemini: false, offline: true };
+    }
+  },
+
+  searchPlaces: async (query) => (await apiClient.get('/places/search', { params: { q: query } })).data.places,
+
+  nearbyPlaces: async ({ lat, lng, category = 'all' }) =>
+    (await apiClient.get('/places/nearby', { params: { lat, lng, category } })).data.places,
+
+  placeDetails: async (placeId) => (await apiClient.get(`/places/${encodeURIComponent(placeId)}`)).data,
+
+  placePhotoUrl: (photoName, width = 800) =>
+    `${baseURL}/places/photo?name=${encodeURIComponent(photoName)}&w=${width}`,
+
+  // Hata yanıtından kullanıcıya gösterilecek mesaj
+  errorMessage: (err, fallback = 'Bir hata oluştu.') => err?.response?.data?.message || fallback,
+
   // GezginAsistan: gezi planı oluşturma / sohbetle düzenleme (Gemini yanıtı uzun sürebilir)
   planTrip: async ({ preferences, message, currentPlan, history }) => {
     const response = await apiClient.post(
       '/travel/plan',
       { preferences, message, current_plan: currentPlan, history },
-      { timeout: 90000 }
+      { timeout: 120000 }
     );
     return response.data;
   },
 
   analyzeCompetitors: async (placeId, name, rating, lat, lng, category) => {
     try {
-      const response = await apiClient.post('/analyze-competitors', {
-        placeId, name, rating, lat, lng, category
-      });
+      const response = await apiClient.post(
+        '/analyze-competitors',
+        { placeId, name, rating, lat, lng, category },
+        { timeout: 120000 } // her rakip için yorum + Gemini analizi
+      );
       return response.data;
     } catch (error) {
       console.error('Competitor analysis failed:', error);
