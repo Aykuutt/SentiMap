@@ -35,3 +35,9 @@ logs
 *.njsproj
 *.sln
 *.sw?
+
+# Yerel veritabanı (SQLite) — test verisi repoya girmesin
+*.db
+*.sqlite
+*.sqlite3
+instance/
