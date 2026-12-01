@@ -200,6 +200,7 @@ export const api = {
   // QR geri bildirim
   createFeedbackPage: async ({ name, category, placeId }) =>
     (await apiClient.post('/feedback/pages', { name, category, place_id: placeId })).data,
+  createDemoFeedbackPage: async ({ name, category }) => (await apiClient.post('/feedback/demo-page', { name, category })).data,
   feedbackPageInfo: async (code) => (await apiClient.get(`/feedback/pages/${encodeURIComponent(code)}`)).data,
   submitFeedback: async (code, entry) =>
     (await apiClient.post(`/feedback/pages/${encodeURIComponent(code)}/entries`, entry)).data,

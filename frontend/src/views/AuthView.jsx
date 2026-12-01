@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { BarChart3, ChevronLeft, Landmark, MapPin, MessageSquareText, Route, Search, Store, UtensilsCrossed, Waves } from 'lucide-react';
+import { BarChart3, ChevronLeft, Landmark, MapPin, MessageSquareText, Route, Search, Sparkles, Store, UtensilsCrossed, Waves } from 'lucide-react';
 import { api } from '../services/api';
+import { startBusinessDemo, startTripDemo } from '../services/demo';
 import { Button, Card, IconTile, OptionCard, SegmentedControl, Skeleton, TextField, cx } from '../ui/ui';
 
 const DEMO_PIN = '1234';
@@ -271,6 +272,7 @@ const BusinessPreview = () => (
 /* ------------------------------ Ekran ------------------------------ */
 export const AuthView = ({ onAuthSuccess, caps }) => {
   const [role, setRole] = useState('customer');
+  const [demoBusy, setDemoBusy] = useState(false);
 
   return (
     <div className="ambient flex flex-1">
@@ -321,6 +323,30 @@ export const AuthView = ({ onAuthSuccess, caps }) => {
           ) : (
             <BusinessForm onAuthSuccess={onAuthSuccess} caps={caps} />
           )}
+        </div>
+
+        <div className="mt-6 border-t border-separator pt-5 text-center">
+          <Button
+            variant="secondary"
+            icon={Sparkles}
+            className="w-full"
+            disabled={demoBusy}
+            onClick={async () => {
+              setDemoBusy(true);
+              try {
+                onAuthSuccess(await (role === 'business' ? startBusinessDemo() : startTripDemo()));
+              } finally {
+                setDemoBusy(false);
+              }
+            }}
+          >
+            {demoBusy ? 'Hazırlanıyor…' : role === 'business' ? 'Demo işletmeyle dene' : 'Demo gezi planıyla dene'}
+          </Button>
+          <p className="mt-2 text-[12px] text-label-3">
+            {role === 'business'
+              ? 'Yorumları, QR geri bildirimleri ve aksiyon planıyla dolu örnek bir kafe açılır.'
+              : 'İstanbul’un gerçek mekanlarıyla hazırlanmış 3 rotalı örnek bir plan açılır.'}
+          </p>
         </div>
       </Card>
     </div>

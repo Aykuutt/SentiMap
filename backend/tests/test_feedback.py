@@ -53,6 +53,14 @@ class FeedbackApiTests(unittest.TestCase):
         self.assertEqual(self.client.post(url, json={'rating': 5, 'website': 'spam.example'}).status_code, 201)
         self.assertEqual(self.entries(self.page['owner_token']).get_json()['entries'], [])
 
+    def test_demo_page_has_dated_entries(self):
+        page = self.client.post('/api/feedback/demo-page', json={'name': 'Demo Kafe'}).get_json()
+        entries = self.client.get(f"/api/feedback/pages/{page['code']}/entries", headers={'X-Owner-Token': page['owner_token']}).get_json()['entries']
+        self.assertEqual(len(entries), 8)
+        dates = [e['created_at'] for e in entries]
+        self.assertEqual(dates, sorted(dates, reverse=True))  # en yeni önce
+        self.assertNotEqual(dates[0][:10], dates[-1][:10])  # günlere yayılmış
+
     def test_qr_reviews_flow_into_analysis_with_source(self):
         r = self.client.post('/api/analyze', json={'name': 'Moda Kahve', 'reviews': [
             {'text': 'Kahve lezzetli', 'rating': 5, 'author_name': 'Can', 'source': 'qr'},

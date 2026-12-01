@@ -44,6 +44,43 @@ def feedback_create_page():
     return jsonify({'code': page.public_code, 'owner_token': page.owner_token, 'name': page.name}), 201
 
 
+# Demo: son 3 haftaya yayılmış örnek QR geri bildirimleri (sunum ve deneme için; açıkça "demo" işaretli işletmeye yazılır)
+DEMO_FEEDBACK = [
+    (20, 5, 'Kahveler çok taze, barista çok samimi. Kesinlikle tekrar geleceğim.', 'Elif'),
+    (17, 2, 'Sipariş çok geç geldi, garson da ilgisizdi.', None),
+    (15, 4, 'Cheesecake harika ama hafta sonu biraz bekledik.', 'Mert'),
+    (12, 3, 'Fena değil ama fiyatlar biraz pahalı, porsiyon az.', None),
+    (9, 5, 'Mekan ferah ve temiz, çalışmak için ideal.', 'Zeynep'),
+    (6, 2, 'Masalar kirliydi, servis yavaştı.', None),
+    (3, 5, 'Latte efsane, çalışanlar güler yüzlü!', 'Can'),
+    (1, 4, 'Tatlılar lezzetli, sadece müzik biraz yüksekti.', 'Deniz'),
+]
+
+
+@api_bp.route('/feedback/demo-page', methods=['POST'])
+def feedback_demo_page():
+    from datetime import datetime, timedelta
+
+    data = request.json or {}
+    name = (data.get('name') or 'Moda Kahve (Demo)').strip()[:150]
+    page = FeedbackPage(
+        public_code=secrets.token_urlsafe(9),
+        owner_token=secrets.token_urlsafe(32),
+        name=name,
+        category=(data.get('category') or 'Kafe')[:30],
+    )
+    db.session.add(page)
+    db.session.flush()
+    now = datetime.utcnow()
+    for days_ago, rating, text, author in DEMO_FEEDBACK:
+        db.session.add(Feedback(
+            page_id=page.id, rating=rating, text=text, author_name=author,
+            created_at=now - timedelta(days=days_ago, hours=rating),
+        ))
+    db.session.commit()
+    return jsonify({'code': page.public_code, 'owner_token': page.owner_token, 'name': page.name}), 201
+
+
 @api_bp.route('/feedback/pages/<code>', methods=['GET'])
 def feedback_page_info(code):
     page, error = _page_or_404(code)

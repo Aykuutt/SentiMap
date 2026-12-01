@@ -61,5 +61,47 @@ class TravelPlannerTests(unittest.TestCase):
         self.assertEqual(plan['source'], 'sample')
 
 
+
+class ModelPickTests(unittest.TestCase):
+    def test_picks_newest_plain_flash(self):
+        from app.services.ai_client import pick_latest_flash
+        names = ['models/gemini-2.5-flash', 'models/gemini-3.8-flash', 'models/gemini-3.5-flash-lite',
+                 'models/gemini-3.1-flash-image', 'models/gemini-2.5-pro', 'models/gemini-3.10-flash-preview']
+        self.assertEqual(pick_latest_flash(names), 'gemini-3.8-flash')
+        self.assertIsNone(pick_latest_flash(['models/gemini-2.5-pro']))
+        self.assertEqual(pick_latest_flash(['models/gemini-3.9-flash', 'models/gemini-3.10-flash']), 'gemini-3.10-flash')
+
+    def test_candidates_are_newest_flash_then_lites(self):
+        from app.services import ai_client
+        names = ['models/gemini-3.8-flash', 'models/gemini-3.7-flash', 'models/gemini-3.5-flash-lite',
+                 'models/gemini-3.1-flash-lite', 'models/gemini-2.0-flash-lite', 'models/gemini-3.1-flash-image']
+        fake = mock.Mock()
+        fake.models.list.return_value = [mock.Mock(name=n, supported_actions=['generateContent']) for n in names]
+        for m, n in zip(fake.models.list.return_value, names):
+            m.name = n
+        with mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'k'}), mock.patch.object(ai_client, '_get_client', return_value=fake),                 mock.patch.object(ai_client, '_candidates', None):
+            self.assertEqual(ai_client.candidate_models(), ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'])
+
+    def test_falls_back_to_next_model_when_busy(self):
+        from app.services import ai_client
+        calls = []
+
+        def call(model):
+            calls.append(model)
+            if model == 'gemini-3.8-flash':
+                raise RuntimeError('503 UNAVAILABLE high demand')
+            return 'tamam'
+
+        with mock.patch.object(ai_client, 'candidate_models', return_value=['gemini-3.8-flash', 'gemini-3.7-flash']):
+            self.assertEqual(ai_client._with_fallback(call), 'tamam')
+        self.assertEqual(calls, ['gemini-3.8-flash', 'gemini-3.7-flash'])
+
+    def test_non_retryable_error_stops(self):
+        from app.services import ai_client
+        with mock.patch.object(ai_client, 'candidate_models', return_value=['a', 'b']):
+            with self.assertRaises(ai_client.AIError):
+                ai_client._with_fallback(lambda m: (_ for _ in ()).throw(RuntimeError('400 INVALID_ARGUMENT')))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -37,7 +37,7 @@ Tüm ayarlar proje kökündeki **tek `.env` dosyasında**. Anahtarlar yalnızca 
 | Değişken | Ne için | Ücret |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Gezi planı, yoruma özel öneriler, rakip özetleri | Ücretsiz katman (kart gerekmez, günlük kota var) |
-| `GEMINI_MODEL` | İsteğe bağlı model adı; boşsa `gemini-flash-latest` | — |
+| `GEMINI_MODEL` | İsteğe bağlı model adı; boşsa erişilebilen en yeni Flash modeli otomatik seçilir | — |
 | `GOOGLE_PLACES_API_KEY` | İşletme arama, Google yorumları, mekan keşfi, rakip analizi | Aylık ücretsiz kota; faturalandırma hesabı (kart) gerekir |
 | `DATABASE_URL` | Varsayılan yerel SQLite; üretimde PostgreSQL | — |
 

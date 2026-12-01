@@ -110,6 +110,16 @@ export const TripItinerary = ({ plan, preferences, selectedRouteId, onSelectRout
 
   return (
     <div className="space-y-4">
+      {plan.source === 'demo' && (
+        <div className="flex items-start gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--ui-tint)_9%,transparent)] px-4 py-3 text-[13px] leading-relaxed text-label">
+          <Info size={16} className="mt-0.5 shrink-0 text-tint" aria-hidden="true" />
+          <span>
+            <strong className="font-semibold">Demo planı.</strong> İstanbul’un gerçek mekanlarıyla hazırlanmış örnek bir rota.
+            Kendi planınız için “Tercihleri düzenle”ye dokunun. Ziyaret saatlerini ve ücretleri gitmeden önce kontrol edin.
+          </span>
+        </div>
+      )}
+
       {plan.source === 'sample' && (
         <div className="flex items-start gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--ui-orange)_10%,transparent)] px-4 py-3 text-[13px] leading-relaxed text-label">
           <Info size={16} className="mt-0.5 shrink-0 text-caution" aria-hidden="true" />
