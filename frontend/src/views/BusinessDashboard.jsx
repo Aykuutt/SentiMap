@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight, CloudOff, LayoutGrid, ListChecks, MapPin, MessageSquarePlus,
-  MessageSquareText, RotateCw, Trophy,
+  MessageSquareText, QrCode, RotateCw, Trophy,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Badge, Button, Card, EmptyState, HeroCard, IconTile, SegmentedControl, Skeleton, cx } from '../ui/ui';
@@ -9,9 +9,10 @@ import {
   ActionsSection, CompetitorsSection, NAV_ITEMS, OverviewSection, ReviewsSection,
 } from './business/sections';
 import { AddReviewsSheet, parseReviewLines, reviewsToText } from './business/AddReviewsSheet';
+import { FeedbackSection } from './business/FeedbackSection';
 
-const NAV_ICONS = { overview: LayoutGrid, reviews: MessageSquareText, competitors: Trophy, actions: ListChecks };
-const NAV_COLORS = { overview: 'blue', reviews: 'green', competitors: 'orange', actions: 'purple' };
+const NAV_ICONS = { overview: LayoutGrid, reviews: MessageSquareText, feedback: QrCode, competitors: Trophy, actions: ListChecks };
+const NAV_COLORS = { overview: 'blue', reviews: 'green', feedback: 'teal', competitors: 'orange', actions: 'purple' };
 
 // İşletme monogramı: baş harf, kategoriye göre renkli kutu
 const Monogram = ({ name, category }) => (
@@ -26,6 +27,7 @@ const Monogram = ({ name, category }) => (
 
 const manualReviewsKey = (name) => `sentimap_manual_reviews::${name}`;
 const doneActionsKey = (bizKey) => `sentimap_actions_done::${bizKey}`;
+const feedbackKey = (bizKey) => `sentimap_feedback::${bizKey}`;
 
 const readJSON = (key, fallback) => {
   try {
@@ -63,8 +65,16 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
   const bizKey = placeId || `manual::${fallbackName}`;
   const [doneTitles, setDoneTitles] = useState(() => readJSON(doneActionsKey(bizKey), []));
 
+  // QR geri bildirimleri: her analizde Google / elle girilen yorumlara eklenir
+  const [qrPage, setQrPage] = useState(() => readJSON(feedbackKey(bizKey), null));
+  const [qrEntries, setQrEntries] = useState([]);
+  const [qrState, setQrState] = useState({ status: 'idle', error: '' });
+  const qrRef = useRef([]);
+  const lastBaseRef = useRef(null);
+
   const runAnalysis = useCallback(async (reviews, name, category) => {
-    const result = await api.analyzeGoogleReviews(reviews, name, category);
+    lastBaseRef.current = { reviews, name, category };
+    const result = await api.analyzeGoogleReviews([...reviews, ...qrRef.current], name, category);
     setAnalysis(result);
     return result;
   }, []);
@@ -121,6 +131,48 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
       setCompetitor({ status: 'error', message: api.errorMessage(err, 'Rakip servisine ulaşılamadı.') });
     }
   }, [business, placeId]);
+
+  // QR yorumlarını çek; analiz zaten yapıldıysa (ya da yalnızca QR yorumu varsa) yeniden analiz et
+  const loadFeedback = useCallback(
+    async (page) => {
+      if (!page) return;
+      setQrState({ status: 'loading', error: '' });
+      try {
+        const { entries } = await api.listFeedback(page.code, page.owner_token);
+        qrRef.current = entries;
+        setQrEntries(entries);
+        setQrState({ status: 'ready', error: '' });
+        const base = lastBaseRef.current;
+        if (base) await runAnalysis(base.reviews, base.name, base.category);
+        else if (entries.length) await runAnalysis([], business.name, business.category);
+        if (base || entries.length) setStatus('ready');
+      } catch (err) {
+        setQrState({ status: 'error', error: api.errorMessage(err, 'Geri bildirimler alınamadı.') });
+      }
+    },
+    [runAnalysis, business.name, business.category]
+  );
+
+  useEffect(() => {
+    if (!qrPage) return;
+    (async () => {
+      await loadFeedback(qrPage);
+    })();
+    // Yalnızca açılışta ve QR sayfası değiştiğinde
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qrPage]);
+
+  const createFeedbackPage = async () => {
+    setQrState({ status: 'creating', error: '' });
+    try {
+      const page = await api.createFeedbackPage({ name: business.name, category: business.category, placeId });
+      const creds = { code: page.code, owner_token: page.owner_token };
+      localStorage.setItem(feedbackKey(bizKey), JSON.stringify(creds));
+      setQrPage(creds);
+    } catch (err) {
+      setQrState({ status: 'error', error: api.errorMessage(err, 'QR kodu oluşturulamadı.') });
+    }
+  };
 
   const openSection = (value) => {
     setSection(value);
@@ -206,6 +258,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
 
   const navCounts = {
     reviews: analysis?.distribution?.total,
+    feedback: qrEntries.length || null,
     actions: actions.length ? actions.filter((a) => !a.done).length : null,
   };
 
@@ -298,9 +351,21 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
           <SegmentedControl size="sm" label="Bölüm" value={section} onChange={openSection} options={NAV_ITEMS} className="min-w-full" />
         </div>
 
-        {status === 'loading' && <DashboardSkeleton />}
+        {section === 'feedback' && (
+          <FeedbackSection
+            page={qrPage}
+            entries={qrEntries}
+            status={qrState.status}
+            error={qrState.error}
+            businessName={business.name}
+            onCreate={createFeedbackPage}
+            onRefresh={() => loadFeedback(qrPage)}
+          />
+        )}
 
-        {status === 'error' && (
+        {section !== 'feedback' && status === 'loading' && <DashboardSkeleton />}
+
+        {section !== 'feedback' && status === 'error' && (
           <Card>
             <EmptyState
               icon={CloudOff}
@@ -318,21 +383,26 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
           </Card>
         )}
 
-        {status === 'needs-reviews' && (
+        {section !== 'feedback' && status === 'needs-reviews' && (
           <Card>
             <EmptyState
               icon={MessageSquareText}
               color="green"
               title="Analiz için yorum ekleyin"
               action={
-                <Button variant="primary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>
-                  Yorum ekle
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button variant="primary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>
+                    Yorum ekle
+                  </Button>
+                  <Button variant="secondary" icon={QrCode} onClick={() => openSection('feedback')}>
+                    QR ile topla
+                  </Button>
+                </div>
               }
             >
               {isManual
-                ? 'Bu işletme Google’a bağlı değil. Müşteri yorumlarını yapıştırın; duygu skoru, anahtar kelimeler ve aksiyon planı hemen hazırlansın.'
-                : 'Google bu işletme için henüz yorum paylaşmıyor. Yorumları elle ekleyerek analiz yapabilirsiniz.'}
+                ? 'Bu işletme Google’a bağlı değil. Müşteri yorumlarını yapıştırın ya da masalara QR kod koyup doğrudan müşterilerinizden toplayın.'
+                : 'Google bu işletme için henüz yorum paylaşmıyor. Yorumları elle ekleyin ya da QR kodla müşterilerinizden toplayın.'}
             </EmptyState>
           </Card>
         )}
@@ -343,7 +413,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
               <OverviewSection business={business} analysis={analysis} actions={actions} onNavigate={openSection} />
             )}
             {section === 'reviews' && (
-              <ReviewsSection analysis={analysis} />
+              <ReviewsSection analysis={analysis} businessName={business.name} />
             )}
             {section === 'competitors' && <CompetitorsSection business={business} competitor={competitor} onRetry={loadCompetitors} />}
             {section === 'actions' && (

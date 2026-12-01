@@ -5,7 +5,8 @@ from app.services.gemini_service import analyze_with_gemini
 from app.services.competitor_analyzer import generate_ranking_report
 from app.services.travel_planner import generate_plan
 from app.services import ai_client, places_client
-from app.services.sentiment import analyze_text, sentiment_terms, tokenize, word_polarity
+from app.services.reply_assistant import draft_reply
+from app.services.sentiment import analyze_text, aspect_scores, sentiment_terms, tokenize, word_polarity
 
 
 # API Blueprint tanımı. Tüm API rotaları bu Blueprint altına eklenecektir.
@@ -20,6 +21,49 @@ def health_check():
         'message': 'Sentimap API is healthy and active!',
         'service': 'Flask Backend skeleton'
     }), 200
+
+# Konu bazlı hazır öneriler (Gemini yokken): en zayıf konulardan başlanır
+ASPECT_ADVICE = {
+    'servis': ('Servis hızını ve ilgiyi iyileştirin',
+               'Yorumlarda bekleme süresi ve personel ilgisi şikâyet ediliyor. Yoğun saatlere ek personel planlayın ve siparişlerin masaya ulaşma süresini takip edin.'),
+    'lezzet': ('Ürün kalitesini standartlaştırın',
+               'Lezzet ve sıcaklık konusunda şikâyetler var. Reçeteleri ve servis sıcaklığını standart hale getirip vardiya başında tadım kontrolü yapın.'),
+    'fiyat': ('Fiyat / porsiyon dengesini gözden geçirin',
+              'Müşteriler fiyatı porsiyona göre yüksek buluyor. Porsiyonları netleştirin veya uygun fiyatlı bir menü seçeneği ekleyin.'),
+    'temizlik': ('Temizlik kontrolünü sıklaştırın',
+                 'Masa ve genel hijyen yorumlarda olumsuz geçiyor. Masaların her müşteriden sonra silinmesi için bir kontrol listesi oluşturun.'),
+    'ortam': ('Mekan konforunu artırın',
+              'Ortamla ilgili şikâyetler var (gürültü, sıkışıklık). Müzik seviyesini ve masa düzenini gözden geçirin.'),
+}
+ASPECT_PRAISE = {
+    'servis': 'Personelin ilgisi takdir ediliyor; bu yaklaşımı yeni çalışanlara da aktarın.',
+    'lezzet': 'Lezzet en güçlü yanınız; öne çıkan ürünleri menüde ve sosyal medyada vurgulayın.',
+    'fiyat': 'Fiyatlar uygun bulunuyor; bunu tabelada ve dijital menüde öne çıkarın.',
+    'temizlik': 'Temizlik övülüyor; bu standardı yoğun saatlerde de koruyun.',
+    'ortam': 'Ortam beğeniliyor; mekanın fotoğraflarını Google profilinizde güncel tutun.',
+}
+
+
+def aspect_suggestions(aspects):
+    """Konu puanlarından öneriler: puanı 6'nın altındaki konular öncelikli, en iyi konu güçlü yön."""
+    rated = [a for a in aspects if a.get('score') is not None]
+    if not rated:
+        return []
+    suggestions = []
+    for a in sorted(rated, key=lambda a: a['score']):
+        if a['score'] < 6 and a['key'] in ASPECT_ADVICE:
+            title, text = ASPECT_ADVICE[a['key']]
+            score_tr = f"{a['score']:.1f}".replace('.', ',')
+            suggestions.append({
+                'type': 'danger' if a['score'] < 4 else 'warning',
+                'title': title,
+                'text': f"{text} ({a['label']}: {score_tr}/10, {a['negative']} şikâyet)",
+            })
+    best = max(rated, key=lambda a: (a['score'], a['mentions']))
+    if best['score'] >= 7 and best['key'] in ASPECT_PRAISE:
+        suggestions.append({'type': 'success', 'title': f"Güçlü yön: {best['label']}", 'text': ASPECT_PRAISE[best['key']]})
+    return suggestions[:4]
+
 
 def generate_ai_suggestions(sentiment_label, score, category="General"):
     """
@@ -170,7 +214,8 @@ def analyze_reviews():
                 'rating': rating,
                 'time': time_str,
                 'sentiment_score': score,
-                'sentiment_label': label
+                'sentiment_label': label,
+                'source': rev.get('source') or None,
             })
             
         avg_score = int(total_score / len(reviews)) if reviews else 50
@@ -185,6 +230,7 @@ def analyze_reviews():
         # Yorumlardan anahtar kelimeleri çıkar
         all_review_texts = [rev.get('text', '') for rev in reviews if rev.get('text')]
         keywords = extract_keywords(all_review_texts)
+        aspects = aspect_scores(all_review_texts)
             
         # Rakip verisi yalnızca gerçekten gönderildiyse kullanılır; uydurma rakip üretilmez.
         competitors = [
@@ -203,7 +249,7 @@ def analyze_reviews():
             # Opsiyonel: avg_score = ai_result.get('overall_sentiment_score', avg_score)
         else:
             # Aksiyon önerilerini eski usul dinamik oluştur
-            suggestions = generate_ai_suggestions(overall_label, avg_score, category)
+            suggestions = aspect_suggestions(aspects) or generate_ai_suggestions(overall_label, avg_score, category)
             
     except Exception as e:
         print("Backend Analysis Error:", str(e))
@@ -222,6 +268,7 @@ def analyze_reviews():
             'total': len(reviews)
         },
         'keywords': keywords,
+        'aspects': aspects,
         'analyzed_reviews': analyzed_reviews,
         'suggestions': suggestions,
         'suggestions_source': suggestions_source,
@@ -390,3 +437,17 @@ def places_details(place_id):
     except places_client.PlacesError as e:
         return _places_error(e)
 
+
+@api_bp.route('/reviews/reply', methods=['POST'])
+def review_reply():
+    """Bir müşteri yorumu için yanıt taslağı. Gövde: {review: {text, rating, author_name}, business_name, tone}"""
+    data = request.json or {}
+    review = data.get('review') or {}
+    if not (review.get('text') or '').strip() and review.get('rating') is None:
+        return jsonify({'status': 'error', 'message': 'Yanıtlanacak yorum boş.'}), 400
+    return jsonify(draft_reply(review, data.get('business_name') or 'İşletmemiz', data.get('tone', 'samimi'))), 200
+
+
+
+# QR geri bildirim rotaları (api_bp tanımlandıktan sonra kaydedilir)
+from app.routes import feedback  # noqa: E402,F401

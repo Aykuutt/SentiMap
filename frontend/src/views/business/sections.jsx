@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { api } from '../../services/api';
 import {
   ArrowRight, Check, CircleAlert, CircleCheck, CircleMinus, Frown, KeyRound, ListChecks,
-  MessageSquareText, Smile, Star, Sparkles, Trophy, TriangleAlert,
+  MessageSquareText, Smile, Star, Sparkles, Trophy, TriangleAlert, ConciergeBell, Sofa, SprayCan, UtensilsCrossed, Wallet, LayoutList, Reply, Copy, RotateCw,
 } from 'lucide-react';
-import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Skeleton, Stars, cx } from '../../ui/ui';
-import { HBarList, POLARITY, SentimentSplitBar } from '../../ui/charts';
+import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Sheet, Skeleton, Stars, cx } from '../../ui/ui';
+import { DataTable, HBarList, POLARITY, SentimentSplitBar } from '../../ui/charts';
 
 const nf = new Intl.NumberFormat('tr-TR');
 const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -52,6 +53,62 @@ const KeywordChips = ({ words, empty }) =>
     <p className="text-[13px] text-label-3">{empty}</p>
   );
 
+// Konu bazlı puanlar: Lezzet, Servis, Fiyat, Temizlik, Ortam
+const ASPECT_STYLE = {
+  lezzet: { icon: UtensilsCrossed, color: 'orange' },
+  servis: { icon: ConciergeBell, color: 'blue' },
+  fiyat: { icon: Wallet, color: 'green' },
+  temizlik: { icon: SprayCan, color: 'teal' },
+  ortam: { icon: Sofa, color: 'purple' },
+};
+const scoreText = (v) => (v == null ? '—' : rf.format(v));
+
+export const AspectCard = ({ aspects }) => {
+  const rated = aspects.filter((a) => a.score != null);
+  const weakest = rated.length > 1 ? rated.reduce((m, a) => (a.score < m.score ? a : m)) : null;
+  return (
+    <Card className="rise">
+      <CardHeader
+        icon={LayoutList}
+        color="indigo"
+        title="Konulara göre"
+        subtitle="Yorumlarda her konu için olumlu bahsedilme oranı (10 üzerinden)"
+      />
+      <ul className="space-y-3.5 px-5 pb-2">
+        {aspects.map((a) => {
+          const style = ASPECT_STYLE[a.key] || { icon: Sparkles, color: 'gray' };
+          return (
+            <li key={a.key} className="grid grid-cols-[auto_minmax(5.5rem,8rem)_1fr_auto] items-center gap-3">
+              <IconTile icon={style.icon} color={style.color} size={28} />
+              <span className="min-w-0">
+                <span className="block text-[14px] font-medium text-label">{a.label}</span>
+                <span className="block text-[12px] text-label-3">{a.mentions} bahsedilme</span>
+              </span>
+              <span className="h-2 overflow-hidden rounded-full bg-viz-track" aria-hidden="true">
+                <span
+                  className="bar-grow block h-full rounded-full"
+                  style={{ width: `${((a.score ?? 0) / 10) * 100}%`, background: 'var(--viz-pos)' }}
+                />
+              </span>
+              <span className="flex items-center gap-2">
+                {weakest?.key === a.key && a.score < 6 && <Badge tone="caution" icon={TriangleAlert}>Öncelik</Badge>}
+                <span className="w-9 text-right text-[15px] font-semibold text-label tnum">{scoreText(a.score)}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="px-5 pb-5">
+        <DataTable
+          caption="Konu puanları"
+          columns={['Konu', 'Puan', 'Olumlu', 'Olumsuz']}
+          rows={aspects.map((a) => [a.label, scoreText(a.score), a.positive, a.negative])}
+        />
+      </div>
+    </Card>
+  );
+};
+
 /* ------------------------------------------------------------------ */
 /* GENEL BAKIŞ                                                         */
 /* ------------------------------------------------------------------ */
@@ -64,6 +121,7 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
   const disliked = keywords.filter((k) => k.type === 'negative');
   const doneCount = actions.filter((a) => a.done).length;
   const openActions = actions.filter((a) => !a.done).slice(0, 3);
+  const qrCount = (analysis.analyzed_reviews || []).filter((r) => r.source === 'qr').length;
 
   const ratings = (analysis.analyzed_reviews || []).map((r) => r.rating).filter((r) => r != null);
   const ratingRows = [5, 4, 3, 2, 1].map((star) => ({
@@ -110,10 +168,21 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
         ) : (
           <StatTile icon={Star} color="yellow" label="Google puanı" value="—" detail="Google’a bağlı değil" />
         )}
-        <StatTile icon={MessageSquareText} color="blue" label="İncelenen yorum" value={nf.format(dist.total)} detail={business.source === 'google' ? 'Google’ın paylaştığı son yorumlar' : 'Elle eklenen yorumlar'} />
+        <StatTile
+          icon={MessageSquareText}
+          color="blue"
+          label="İncelenen yorum"
+          value={nf.format(dist.total)}
+          detail={[
+            dist.total - qrCount > 0 && (business.source === 'google' ? 'Google' : 'elle eklenen'),
+            qrCount > 0 && `${qrCount} QR`,
+          ].filter(Boolean).join(' + ')}
+        />
         <StatTile icon={Frown} color="red" label="Olumsuz yorum" value={nf.format(dist.negative)} detail={dist.negative ? 'Yanıt bekleyebilir' : 'Şikâyet yok'} />
         <StatTile icon={ListChecks} color="purple" label="Aksiyon planı" value={`${doneCount}/${actions.length}`} detail="tamamlanan öneri" />
       </div>
+
+      {analysis.aspects?.length > 0 && <AspectCard aspects={analysis.aspects} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -182,10 +251,114 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
 };
 
 /* ------------------------------------------------------------------ */
+/* YANIT ASİSTANI                                                      */
+/* ------------------------------------------------------------------ */
+const ReplySheet = ({ review, businessName, onClose }) => {
+  const [tone, setTone] = useState('samimi');
+  const [state, setState] = useState({ loading: true, text: '', source: null, error: '' });
+  const [copied, setCopied] = useState(false);
+
+  const generate = useCallback(
+    async (t) => {
+      setState((s) => ({ ...s, loading: true, error: '' }));
+      try {
+        const res = await api.draftReply({
+          review: { text: review.comment, rating: review.rating, author_name: review.author },
+          businessName,
+          tone: t,
+        });
+        setState({ loading: false, text: res.reply, source: res.source, error: '' });
+      } catch (err) {
+        setState({ loading: false, text: '', source: null, error: api.errorMessage(err, 'Taslak oluşturulamadı.') });
+      }
+    },
+    [review, businessName]
+  );
+
+  useEffect(() => {
+    (async () => {
+      await generate('samimi');
+    })();
+  }, [generate]);
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(state.text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <Sheet
+      title="Yanıt öner"
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="quiet" icon={RotateCw} onClick={() => generate(tone)} disabled={state.loading}>Yeniden yaz</Button>
+          <Button variant="primary" icon={copied ? Check : Copy} onClick={copy} disabled={!state.text || state.loading}>
+            {copied ? 'Kopyalandı' : 'Kopyala'}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <blockquote className="rounded-[14px] bg-surface-2 px-4 py-3">
+          <div className="flex items-center gap-2 text-[13px]">
+            <span className="font-medium text-label">{review.author}</span>
+            {review.rating != null && <Stars value={review.rating} size={11} />}
+          </div>
+          <p className="mt-1 text-[14px] leading-relaxed text-label-2">{review.comment || 'Yalnızca puan verilmiş.'}</p>
+        </blockquote>
+
+        <SegmentedControl
+          label="Yanıt tonu"
+          value={tone}
+          onChange={(t) => {
+            setTone(t);
+            generate(t);
+          }}
+          className="w-full"
+          options={[
+            { value: 'samimi', label: 'Samimi' },
+            { value: 'resmi', label: 'Resmi' },
+          ]}
+        />
+
+        {state.loading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+          </div>
+        ) : state.error ? (
+          <p className="text-[14px] text-negative">{state.error}</p>
+        ) : (
+          <label className="block">
+            <span className="sr-only">Yanıt taslağı</span>
+            <textarea
+              value={state.text}
+              onChange={(e) => setState((s) => ({ ...s, text: e.target.value }))}
+              rows={8}
+              className="w-full resize-y rounded-xl border border-separator bg-surface-2 px-3.5 py-3 text-[14px] leading-relaxed text-label focus:border-tint focus:outline-none"
+            />
+          </label>
+        )}
+        <p className="text-[12px] leading-relaxed text-label-3">
+          {state.source === 'gemini'
+            ? 'Taslak Gemini tarafından bu yoruma özel yazıldı. Göndermeden önce okuyup düzenleyin.'
+            : 'Taslak, yorumun puanı ve şikâyet edilen konuya göre hazır kalıplardan oluşturuldu. Gemini anahtarı eklenince yoruma özel yazılır.'}{' '}
+          SentiMap yanıtı hiçbir yere göndermez; kopyalayıp Google’da kendiniz paylaşırsınız.
+        </p>
+      </div>
+    </Sheet>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* YORUMLAR                                                            */
 /* ------------------------------------------------------------------ */
-export const ReviewsSection = ({ analysis }) => {
+export const ReviewsSection = ({ analysis, businessName }) => {
   const [filter, setFilter] = useState('all');
+  const [replyTo, setReplyTo] = useState(null);
   const reviews = useMemo(() => analysis.analyzed_reviews || [], [analysis]);
   const counts = useMemo(
     () => ({
@@ -231,6 +404,7 @@ export const ReviewsSection = ({ analysis }) => {
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <p className="text-[14px] font-medium text-label">{r.author}</p>
                         {r.rating != null && <Stars value={r.rating} size={11} />}
+                        {r.source === 'qr' && <Badge tone="tint">QR</Badge>}
                         <span className="text-[12px] text-label-3">{r.time}</span>
                         <span className="ml-auto inline-flex items-center gap-1.5 text-[12px] text-label-2">
                           <span className="h-2 w-2 rounded-full" style={{ background: pol.color }} aria-hidden="true" />
@@ -240,6 +414,13 @@ export const ReviewsSection = ({ analysis }) => {
                       <p className="mt-1.5 max-w-[68ch] text-[14px] leading-relaxed text-label">
                         {r.comment || <span className="text-label-3">Yorum metni yok, yalnızca puan verilmiş.</span>}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => setReplyTo(r)}
+                        className="press mt-2 inline-flex items-center gap-1.5 rounded-full bg-control px-3 py-1 text-[13px] font-medium text-tint hover:bg-control-strong"
+                      >
+                        <Reply size={14} aria-hidden="true" /> Yanıt öner
+                      </button>
                     </div>
                   </div>
                 </li>
@@ -276,6 +457,7 @@ export const ReviewsSection = ({ analysis }) => {
           </div>
         </Card>
       </div>
+      {replyTo && <ReplySheet review={replyTo} businessName={businessName} onClose={() => setReplyTo(null)} />}
     </div>
   );
 };
@@ -472,6 +654,7 @@ export const ActionsSection = ({ actions, source, onToggle }) => {
 export const NAV_ITEMS = [
   { value: 'overview', label: 'Genel Bakış' },
   { value: 'reviews', label: 'Yorumlar' },
+  { value: 'feedback', label: 'QR Geri Bildirim' },
   { value: 'competitors', label: 'Rakipler' },
   { value: 'actions', label: 'Aksiyon Planı' },
 ];

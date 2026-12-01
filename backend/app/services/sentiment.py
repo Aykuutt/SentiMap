@@ -140,3 +140,86 @@ def analyze_text(text):
     else:
         label = 'neutral'
     return score, label
+
+
+# ---------------------------------------------------------------------------
+# Konu bazlı analiz: Lezzet, Servis, Fiyat, Temizlik, Ortam
+# Yorum cümle parçalarına ayrılır ("ama", "fakat", noktalama); her parçada geçen konu
+# kelimeleri o parçanın duygusuyla eşleştirilir.
+#   "Kahve lezzetliydi ama garson kabaydı" -> Lezzet olumlu, Servis olumsuz
+# ---------------------------------------------------------------------------
+ASPECTS = {
+    'lezzet': ('Lezzet', [
+        'lezzet', 'tat', 'yemek', 'kahve', 'çay', 'tatlı', 'pasta', 'kahvaltı', 'menü', 'taze', 'bayat',
+        'çiğ', 'yanık', 'yanmış', 'leziz', 'soğuk', 'soğumuş', 'sıcak', 'pizza', 'burger', 'latte',
+        'cheesecake', 'food', 'delicious', 'tasty', 'fresh',
+    ]),
+    'servis': ('Servis', [
+        'servis', 'garson', 'personel', 'çalışan', 'barista', 'kasiyer', 'kaba', 'ilgisiz', 'ilgili',
+        'ilgilen', 'nazik', 'güler', 'samimi', 'bekle', 'bekletil', 'geç', 'hızlı', 'yavaş', 'sipariş',
+        'saygısız', 'service', 'staff', 'waiter', 'rude', 'friendly', 'slow',
+    ]),
+    'fiyat': ('Fiyat', [
+        'fiyat', 'pahalı', 'ucuz', 'uygun', 'uygunsuz', 'hesap', 'porsiyon', 'az', 'doyurucu',
+        'price', 'expensive', 'cheap',
+    ]),
+    'temizlik': ('Temizlik', [
+        'temiz', 'kirli', 'hijyen', 'pis', 'tuvalet', 'masa', 'özensiz', 'clean', 'dirty',
+    ]),
+    'ortam': ('Ortam', [
+        'ortam', 'mekan', 'atmosfer', 'ferah', 'dar', 'gürültü', 'sessiz', 'huzur', 'müzik', 'manzara',
+        'dekor', 'ambiyans', 'kalabalık', 'wifi', 'priz', 'cozy', 'noisy',
+    ]),
+}
+
+_CLAUSE_SPLIT = re.compile(r"[.!?;,\n]+|\s(?:ama|fakat|ancak|lakin|but)\s")
+
+
+def _clauses(text):
+    return [c.strip() for c in _CLAUSE_SPLIT.split(turkish_lower(text or '')) if c and c.strip()]
+
+
+def aspects_in(clause):
+    """Bir cümle parçasında geçen konular (anahtar listesi)."""
+    tokens = tokenize(clause)
+    found = []
+    for key, (_, stems) in ASPECTS.items():
+        if any(_matches(tok, stem) for tok in tokens for stem in stems):
+            found.append(key)
+    return found
+
+
+def aspect_scores(texts):
+    """
+    Konu başına olumlu / olumsuz bahsedilme sayısı ve 0-10 arası puan.
+    Dönen liste yalnızca en az bir kez bahsedilen konuları içerir, en çok bahsedilen önce.
+    """
+    stats = {key: {'positive': 0, 'negative': 0, 'mentions': 0} for key in ASPECTS}
+    for text in texts:
+        for clause in _clauses(text):
+            keys = aspects_in(clause)
+            if not keys:
+                continue
+            polarity = sum(p for _, p in sentiment_terms(clause))
+            for key in keys:
+                stats[key]['mentions'] += 1
+                if polarity > 0:
+                    stats[key]['positive'] += 1
+                elif polarity < 0:
+                    stats[key]['negative'] += 1
+
+    result = []
+    for key, s in stats.items():
+        if not s['mentions']:
+            continue
+        rated = s['positive'] + s['negative']
+        result.append({
+            'key': key,
+            'label': ASPECTS[key][0],
+            'mentions': s['mentions'],
+            'positive': s['positive'],
+            'negative': s['negative'],
+            'score': round(s['positive'] / rated * 10, 1) if rated else None,
+        })
+    result.sort(key=lambda a: -a['mentions'])
+    return result

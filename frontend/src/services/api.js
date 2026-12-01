@@ -197,6 +197,19 @@ export const api = {
   placePhotoUrl: (photoName, width = 800) =>
     `${baseURL}/places/photo?name=${encodeURIComponent(photoName)}&w=${width}`,
 
+  // QR geri bildirim
+  createFeedbackPage: async ({ name, category, placeId }) =>
+    (await apiClient.post('/feedback/pages', { name, category, place_id: placeId })).data,
+  feedbackPageInfo: async (code) => (await apiClient.get(`/feedback/pages/${encodeURIComponent(code)}`)).data,
+  submitFeedback: async (code, entry) =>
+    (await apiClient.post(`/feedback/pages/${encodeURIComponent(code)}/entries`, entry)).data,
+  listFeedback: async (code, ownerToken) =>
+    (await apiClient.get(`/feedback/pages/${encodeURIComponent(code)}/entries`, { headers: { 'X-Owner-Token': ownerToken } })).data,
+
+  // Bir müşteri yorumu için yanıt taslağı (Gemini veya şablon)
+  draftReply: async ({ review, businessName, tone }) =>
+    (await apiClient.post('/reviews/reply', { review, business_name: businessName, tone }, { timeout: 60000 })).data,
+
   // Hata yanıtından kullanıcıya gösterilecek mesaj
   errorMessage: (err, fallback = 'Bir hata oluştu.') => err?.response?.data?.message || fallback,
 

@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.services.sentiment import analyze_text, sentiment_terms  # noqa: E402
+from app.services.sentiment import analyze_text, aspect_scores, sentiment_terms  # noqa: E402
 
 
 class AnalyzeTextTests(unittest.TestCase):
@@ -46,6 +46,24 @@ class SentimentTermsTests(unittest.TestCase):
         terms = sentiment_terms('Tatlılar lezzetliydi ama çay iyi değil')
         self.assertIn(('lezzetli', 1), terms)
         self.assertIn(('iyi değil', -1), terms)
+
+
+class AspectTests(unittest.TestCase):
+    def test_clause_split_assigns_each_aspect_its_own_polarity(self):
+        result = {a['key']: a for a in aspect_scores(['Kahve lezzetliydi ama garson kabaydı'])}
+        self.assertEqual((result['lezzet']['positive'], result['lezzet']['negative']), (1, 0))
+        self.assertEqual((result['servis']['positive'], result['servis']['negative']), (0, 1))
+
+    def test_scores_and_ordering(self):
+        result = aspect_scores(['Servis yavaş.', 'Servis çok yavaştı.', 'Mekan ferah.'])
+        self.assertEqual(result[0]['key'], 'servis')
+        self.assertEqual(result[0]['score'], 0.0)
+        ortam = next(a for a in result if a['key'] == 'ortam')
+        self.assertEqual(ortam['score'], 10.0)
+
+    def test_unrated_mention_has_no_score(self):
+        result = aspect_scores(['Menüye baktık.'])
+        self.assertIsNone(result[0]['score'])
 
 
 if __name__ == '__main__':

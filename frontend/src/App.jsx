@@ -3,7 +3,11 @@ import { api } from './services/api';
 import { AuthView } from './views/AuthView';
 import { CustomerPanel } from './views/customer/CustomerPanel';
 import { BusinessDashboard } from './views/BusinessDashboard';
+import { FeedbackPage } from './views/feedback/FeedbackPage';
 import { LogOut, ArrowLeftRight } from 'lucide-react';
+
+// QR kod bağlantısı: /geri-bildirim/<kod> -> giriş gerektirmeyen müşteri formu
+const FEEDBACK_CODE = window.location.pathname.match(/^\/geri-bildirim\/([A-Za-z0-9_-]{6,32})\/?$/)?.[1] || null;
 
 export const App = () => {
   // Oturum localStorage'dan senkron okunur: ilk karede doğru ekran çizilir
@@ -51,7 +55,7 @@ export const App = () => {
               S
             </div>
             <span className="text-[17px] font-semibold tracking-[-0.02em] text-label">SentiMap</span>
-            {currentUser && (
+            {currentUser && !FEEDBACK_CODE && (
               <span className="hidden text-[15px] text-label-2 sm:inline">
                 <span className="mx-1.5 text-label-3" aria-hidden="true">/</span>
                 {isBusiness ? 'İşletme' : 'Gezgin'}
@@ -59,7 +63,7 @@ export const App = () => {
             )}
           </div>
 
-          {currentUser && (
+          {currentUser && !FEEDBACK_CODE && (
             <div className="flex items-center gap-1 md:gap-2">
               <button
                 type="button"
@@ -93,7 +97,9 @@ export const App = () => {
       </header>
 
       <main className="relative z-10 flex w-full flex-1 flex-col">
-        {!currentUser ? (
+        {FEEDBACK_CODE ? (
+          <FeedbackPage code={FEEDBACK_CODE} />
+        ) : !currentUser ? (
           <AuthView onAuthSuccess={handleAuthSuccess} caps={caps} />
         ) : isBusiness ? (
           <BusinessDashboard currentUser={currentUser} caps={caps} onLogout={handleLogout} />
