@@ -7,8 +7,11 @@
     @apply antialiased overflow-x-hidden;
     background: #f5f5f7;
   }
+  :root[data-theme="dark"] body {
+    background: #000000;
+  }
   @media (prefers-color-scheme: dark) {
-    body {
+    :root:not([data-theme="light"]) body {
       background: #000000;
     }
   }
@@ -69,7 +72,9 @@
   --ui-label-2: #6e6e73;
   --ui-label-3: #86868b;
   --ui-separator: rgba(60, 60, 67, 0.13);
-  --ui-tint: #0071e3;
+  --ui-tint: #4f46e5;
+  --brand-a: #6366f1;
+  --brand-b: #a855f7;
   --ui-on-tint: #ffffff;
   --ui-green: #248a3d;
   --ui-orange: #c93400;
@@ -102,7 +107,7 @@
   --ui-label-2: #a1a1a6;
   --ui-label-3: #8d8d93;
   --ui-separator: rgba(255, 255, 255, 0.1);
-  --ui-tint: #0a84ff;
+  --ui-tint: #7c78ff;
   --ui-green: #30d158;
   --ui-orange: #ff9f0a;
   --ui-red: #ff453a;
@@ -127,7 +132,7 @@
     --ui-label-2: #a1a1a6;
     --ui-label-3: #8d8d93;
     --ui-separator: rgba(255, 255, 255, 0.1);
-    --ui-tint: #0a84ff;
+    --ui-tint: #7c78ff;
     --ui-green: #30d158;
     --ui-orange: #ff9f0a;
     --ui-red: #ff453a;
@@ -442,4 +447,61 @@
   .ui:not([data-theme="light"]) .leaflet-tile-pane {
     filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88);
   }
+}
+
+/* ==========================================================================
+   Marka: SentiMap çivit → mor gradyanı
+   ========================================================================== */
+.ui .brand-gradient {
+  background: linear-gradient(135deg, var(--brand-a), var(--brand-b));
+}
+.ui .brand-text {
+  background: linear-gradient(90deg, var(--brand-a), var(--brand-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Tanıtım sayfası: hafif ızgara zemin, ortaya doğru belirginleşir */
+.ui .landing-grid {
+  background-image:
+    linear-gradient(var(--ui-separator) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ui-separator) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 25%, transparent 80%);
+}
+.ui .landing-glow {
+  background:
+    radial-gradient(40% 55% at 20% 30%, color-mix(in srgb, var(--brand-a) 16%, transparent), transparent 70%),
+    radial-gradient(35% 50% at 85% 60%, color-mix(in srgb, var(--brand-b) 12%, transparent), transparent 70%);
+}
+.ui .device {
+  background: #1d1d1f;
+  box-shadow: 0 30px 60px -20px rgba(15, 15, 40, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+.ui .faq summary::-webkit-details-marker { display: none; }
+.ui .faq summary { list-style: none; }
+.ui .faq[open] .faq-chevron { transform: rotate(180deg); }
+.ui .faq-chevron { transition: transform 200ms var(--ease-out); }
+
+/* Mobil alt sekme çubuğu: iPhone ana ekran çubuğunun üstünde kalır */
+.ui .tabbar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==========================================================================
+   PDF rapor: yalnızca yazdırırken görünür, uygulama gizlenir
+   ========================================================================== */
+.print-report { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #ffffff !important; }
+  #root { display: none !important; }
+  .print-report {
+    display: block !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-report .avoid-break { break-inside: avoid; }
 }

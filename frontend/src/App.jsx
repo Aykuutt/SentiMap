@@ -5,11 +5,17 @@ import { CustomerPanel } from './views/customer/CustomerPanel';
 import { BusinessDashboard } from './views/BusinessDashboard';
 import { FeedbackPage } from './views/feedback/FeedbackPage';
 import { LogOut, ArrowLeftRight } from 'lucide-react';
+import { ThemeSwitch, useTheme } from './ui/ThemeSwitch';
+import { Logo } from './ui/Brand';
+import { Landing } from './views/landing/Landing';
+import { startBusinessDemo } from './services/demo';
 
 // QR kod bağlantısı: /geri-bildirim/<kod> -> giriş gerektirmeyen müşteri formu
 const FEEDBACK_CODE = window.location.pathname.match(/^\/geri-bildirim\/([A-Za-z0-9_-]{6,32})\/?$/)?.[1] || null;
+const hashMode = () => ({ '#giris': 'login', '#basla': 'signup' })[window.location.hash] || null;
 
 export const App = () => {
+  const [theme, setTheme] = useTheme();
   // Oturum localStorage'dan senkron okunur: ilk karede doğru ekran çizilir
   const [currentUser, setCurrentUser] = useState(() => api.getCurrentUser());
   const [activePortal, setActivePortal] = useState(() => api.getCurrentUser()?.role || ''); // 'customer' | 'business'
@@ -24,13 +30,41 @@ export const App = () => {
     };
   }, []);
 
+  // Giriş yapılmamışken: tanıtım sayfası; #giris (mevcut kullanıcı) ve #basla (yeni işletme) adreslerinde
+  // giriş ekranı (tarayıcının geri tuşu çalışır)
+  const [authMode, setAuthMode] = useState(hashMode);
+  const authOpen = authMode !== null;
+  const setAuthOpen = (open) => !open && setAuthMode(null);
+  const [authRole, setAuthRole] = useState('business');
+  useEffect(() => {
+    const onHash = () => setAuthMode(hashMode());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const clearHash = () => window.history.replaceState(null, '', window.location.pathname);
+  const openAuth = (role = 'business', mode = 'signup') => {
+    setAuthRole(role);
+    window.location.hash = mode === 'login' ? 'giris' : 'basla';
+    window.scrollTo(0, 0);
+  };
+  const goHome = () => {
+    window.history.pushState(null, '', window.location.pathname);
+    setAuthOpen(false);
+    window.scrollTo(0, 0);
+  };
+
   const handleAuthSuccess = (user) => {
+    clearHash();
+    setAuthOpen(false);
     setCurrentUser(user);
     setActivePortal(user.role);
+    window.scrollTo(0, 0);
   };
 
   const handleLogout = async () => {
     await api.logout();
+    clearHash();
+    setAuthOpen(false);
     setCurrentUser(null);
     setActivePortal('');
   };
@@ -41,20 +75,35 @@ export const App = () => {
   };
 
   const isBusiness = Boolean(currentUser) && activePortal === 'business';
+  const themeAttr = theme === 'system' ? undefined : theme;
+
+  if (!currentUser && !FEEDBACK_CODE && !authOpen) {
+    return (
+      <div data-theme={themeAttr} className="ui relative min-h-screen overflow-x-hidden bg-canvas">
+        <Landing
+          theme={theme}
+          onThemeChange={setTheme}
+          onStart={openAuth}
+          onLogin={() => openAuth('business', 'login')}
+          onDemo={async () => handleAuthSuccess(await startBusinessDemo())}
+        />
+      </div>
+    );
+  }
 
   return (
-    // Tüm uygulama sistem görünümünü (açık/koyu) takip eder
-    <div className="ui relative flex min-h-screen flex-col overflow-x-hidden bg-canvas">
+    // Görünüm: 'system' iken işletim sistemini izler, aksi halde seçilen tema sabitlenir
+    <div data-theme={themeAttr} className="ui relative flex min-h-screen flex-col overflow-x-hidden bg-canvas">
       <header className="chrome sticky top-0 z-40 w-full border-b border-separator">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
-          <div className="flex items-center gap-2.5">
-            <div
-              className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-tint text-[14px] font-bold text-on-tint"
-              aria-hidden="true"
-            >
-              S
-            </div>
-            <span className="text-[17px] font-semibold tracking-[-0.02em] text-label">SentiMap</span>
+          <div className="flex min-w-0 items-center gap-2.5">
+            {currentUser || FEEDBACK_CODE ? (
+              <Logo size={28} />
+            ) : (
+              <button type="button" onClick={goHome} className="press rounded-lg" aria-label="Ana sayfaya dön">
+                <Logo size={28} />
+              </button>
+            )}
             {currentUser && !FEEDBACK_CODE && (
               <span className="hidden text-[15px] text-label-2 sm:inline">
                 <span className="mx-1.5 text-label-3" aria-hidden="true">/</span>
@@ -63,8 +112,9 @@ export const App = () => {
             )}
           </div>
 
+          <div className="flex items-center gap-1 md:gap-2">
           {currentUser && !FEEDBACK_CODE && (
-            <div className="flex items-center gap-1 md:gap-2">
+            <>
               <button
                 type="button"
                 onClick={handleDemoPortalToggle}
@@ -72,7 +122,7 @@ export const App = () => {
                 title="Demo: portallar arasında geçiş"
               >
                 <ArrowLeftRight size={14} strokeWidth={2} aria-hidden="true" />
-                <span>{activePortal === 'customer' ? 'İşletme görünümü' : 'Gezgin görünümü'}</span>
+                <span className="hidden sm:inline">{activePortal === 'customer' ? 'İşletme görünümü' : 'Gezgin görünümü'}</span>
               </button>
 
               <div className="hidden px-2 text-right md:block">
@@ -91,8 +141,10 @@ export const App = () => {
               >
                 <LogOut size={16} strokeWidth={2} />
               </button>
-            </div>
+            </>
           )}
+            <ThemeSwitch theme={theme} onChange={setTheme} />
+          </div>
         </div>
       </header>
 
@@ -100,7 +152,7 @@ export const App = () => {
         {FEEDBACK_CODE ? (
           <FeedbackPage code={FEEDBACK_CODE} />
         ) : !currentUser ? (
-          <AuthView onAuthSuccess={handleAuthSuccess} caps={caps} />
+          <AuthView key={`${authRole}-${authMode}`} mode={authMode || 'login'} onAuthSuccess={handleAuthSuccess} caps={caps} initialRole={authRole} onBack={goHome} />
         ) : isBusiness ? (
           <BusinessDashboard currentUser={currentUser} caps={caps} onLogout={handleLogout} />
         ) : (
@@ -108,7 +160,7 @@ export const App = () => {
         )}
       </main>
 
-      <footer className="relative z-10 w-full border-t border-separator py-5 text-center">
+      <footer className={`relative z-10 w-full border-t border-separator py-5 text-center ${isBusiness ? 'hidden lg:block' : ''}`}>
         <p className="text-[12px] text-label-3">SentiMap · 2026</p>
       </footer>
     </div>

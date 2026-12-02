@@ -89,7 +89,12 @@ def generate_ranking_report(target_place_id, target_name, target_rating, lat, ln
         (c['id'], c['name'], c['rating'], c['total_ratings'], False) for c in competitors
     ]:
         try:
-            reviews = places_client.details(place_id).get('reviews', [])
+            detail = places_client.details(place_id)
+            reviews = detail.get('reviews', [])
+            # Hedef işletmenin güncel puanı ve değerlendirme sayısı ayrıntıdan alınır
+            if is_target:
+                rating = detail.get('rating', rating)
+                total = detail.get('total_ratings', total)
         except places_client.PlacesError as exc:
             print(f'Yorumlar alınamadı ({name}): {exc}')
             reviews = []
@@ -104,7 +109,8 @@ def generate_ranking_report(target_place_id, target_name, target_rating, lat, ln
             'is_target': is_target,
         })
 
-    businesses.sort(key=lambda b: (b['rating'] is None, -(b['rating'] or 0)))
+    # Puan yüksek olan önde; eşitlikte daha çok değerlendirmesi olan (daha güvenilir puan) önde
+    businesses.sort(key=lambda b: (b['rating'] is None, -(b['rating'] or 0), -(b['total_ratings'] or 0)))
     for i, b in enumerate(businesses, start=1):
         b['rank'] = i
 

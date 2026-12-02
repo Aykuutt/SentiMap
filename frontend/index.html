@@ -3,8 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SentiMap</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SentiMap · Müşteri yorumlarını aksiyona çevirin</title>
+    <meta name="description" content="Kafe ve restoranlar için yorum analizi, yapay zekâ yanıt asistanı, QR geri bildirim ve rakip sıralaması." />
+    <script>
+      // Kayıtlı görünüm tercihi ilk boyamadan önce uygulanır (açık/koyu yanıp sönmesin)
+      try {
+        var t = localStorage.getItem('sentimap-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeftRight, CloudOff, LayoutGrid, ListChecks, MapPin, MessageSquarePlus,
-  MessageSquareText, QrCode, RotateCw, Trophy,
+  ArrowLeftRight, ClipboardPaste, CloudOff, FileText, LayoutGrid, ListChecks, MapPin, MessageSquarePlus,
+  MessageSquareText, QrCode, RotateCw, Store, Trophy,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { Badge, Button, Card, EmptyState, HeroCard, IconTile, SegmentedControl, Skeleton, cx } from '../ui/ui';
+import { DEMO_BUSINESS } from '../services/demo';
+import { Badge, Button, Card, EmptyState, HeroCard, IconTile, Skeleton, cx } from '../ui/ui';
 import {
   ActionsSection, CompetitorsSection, NAV_ITEMS, OverviewSection, ReviewsSection,
 } from './business/sections';
 import { AddReviewsSheet, parseReviewLines, reviewsToText } from './business/AddReviewsSheet';
 import { FeedbackSection } from './business/FeedbackSection';
+import { Onboarding } from './business/Onboarding';
+import { WeeklySummary, computeWeekly } from './business/WeeklySummary';
+import { PrintReport } from './business/Report';
 
 const NAV_ICONS = { overview: LayoutGrid, reviews: MessageSquareText, feedback: QrCode, competitors: Trophy, actions: ListChecks };
 const NAV_COLORS = { overview: 'blue', reviews: 'green', feedback: 'teal', competitors: 'orange', actions: 'purple' };
+// Mobil alt sekme çubuğu için kısa etiketler
+const TAB_LABELS = { overview: 'Genel', reviews: 'Yorumlar', feedback: 'QR', competitors: 'Rakipler', actions: 'Plan' };
+const onboardedKey = (bizKey) => `sentimap_onboarded::${bizKey}`;
 
 // İşletme monogramı: baş harf, kategoriye göre renkli kutu
 const Monogram = ({ name, category }) => (
@@ -64,6 +71,12 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
 
   const bizKey = placeId || `manual::${fallbackName}`;
   const [doneTitles, setDoneTitles] = useState(() => readJSON(doneActionsKey(bizKey), []));
+  // İlk giriş sihirbazı (demo işletmede ve daha önce tamamlandıysa gösterilmez)
+  const [onboardingOpen, setOnboardingOpen] = useState(
+    () => fallbackName !== DEMO_BUSINESS && !readJSON(onboardedKey(bizKey), false) && !manualReviews.length
+  );
+  const [reviewsFilter, setReviewsFilter] = useState('all');
+  const [printing, setPrinting] = useState(false);
 
   // QR geri bildirimleri: her analizde Google / elle girilen yorumlara eklenir
   const [qrPage, setQrPage] = useState(() => readJSON(feedbackKey(bizKey), null));
@@ -72,10 +85,13 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
   const qrRef = useRef([]);
   const lastBaseRef = useRef(null);
 
+  // Aynı anda birden çok analiz çalışabilir (ilk açılış + QR yorumları gelince): yalnızca en sonuncunun sonucu yazılır
+  const analysisReqRef = useRef(0);
   const runAnalysis = useCallback(async (reviews, name, category) => {
     lastBaseRef.current = { reviews, name, category };
+    const req = ++analysisReqRef.current;
     const result = await api.analyzeGoogleReviews([...reviews, ...qrRef.current], name, category);
-    setAnalysis(result);
+    if (req === analysisReqRef.current) setAnalysis(result);
     return result;
   }, []);
 
@@ -174,10 +190,35 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
     }
   };
 
-  const openSection = (value) => {
+  // filter: Yorumlar bölümü belirli bir duygu filtresiyle açılabilir (ör. haftalık özetten "Olumsuzları gör")
+  const openSection = (value, filter) => {
+    if (value === 'reviews') setReviewsFilter(filter || 'all');
     setSection(value);
-    if (value === 'competitors' && competitor.status === 'idle') loadCompetitors();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const finishOnboarding = (choice) => {
+    localStorage.setItem(onboardedKey(bizKey), '1');
+    setOnboardingOpen(false);
+    if (choice === 'paste') setSheetOpen(true);
+    if (choice === 'qr') {
+      setSection('feedback');
+      if (!qrPage) createFeedbackPage();
+    }
+  };
+  const skipOnboarding = useCallback(() => {
+    localStorage.setItem(onboardedKey(bizKey), '1');
+    setOnboardingOpen(false);
+  }, [bizKey]);
+  const endPrint = useCallback(() => setPrinting(false), []);
+
+  // Rakipler bölümü açıkken işletmenin konumu hazır olduğunda analizi bir kez başlat
+  useEffect(() => {
+    if (section !== 'competitors' || competitor.status !== 'idle' || business.lat == null) return;
+    (async () => {
+      await loadCompetitors();
+    })();
+  }, [section, competitor.status, business.lat, loadCompetitors]);
 
   // Elle eklenen yorumları analiz et (olay işleyicilerinden çağrılır)
   const analyzeManual = useCallback(
@@ -254,7 +295,11 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
   };
 
   const isManual = business.source === 'manual';
+  // Yorum analizinden bağımsız çizilen bölümler
+  const standalone = section === 'feedback' || section === 'competitors';
   const closeSheet = useCallback(() => setSheetOpen(false), []);
+
+  const weekly = useMemo(() => (analysis ? computeWeekly(analysis) : null), [analysis]);
 
   const navCounts = {
     reviews: analysis?.distribution?.total,
@@ -263,7 +308,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl gap-8 px-4 py-6 md:px-8 md:py-10">
+    <div className="mx-auto flex w-full max-w-6xl gap-8 px-4 pt-6 pb-28 md:px-8 md:pt-10 lg:pb-10">
       {/* Kenar çubuğu (geniş ekran) */}
       <nav aria-label="İşletme paneli" className="sticky top-20 hidden w-52 shrink-0 self-start lg:block">
         <ul className="space-y-0.5">
@@ -332,7 +377,12 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
             )}
           </div>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {status === 'ready' && analysis && (
+              <Button variant="secondary" icon={FileText} onClick={() => setPrinting(true)} title="Raporu PDF olarak kaydedin">
+                PDF rapor
+              </Button>
+            )}
             {isManual && status !== 'needs-reviews' && (
               <Button variant="secondary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>
                 Yorumları düzenle
@@ -346,11 +396,6 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
           </div>
         </HeroCard>
 
-        {/* Bölüm seçici (dar ekran) */}
-        <div className="-mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
-          <SegmentedControl size="sm" label="Bölüm" value={section} onChange={openSection} options={NAV_ITEMS} className="min-w-full" />
-        </div>
-
         {section === 'feedback' && (
           <FeedbackSection
             page={qrPage}
@@ -363,9 +408,14 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
           />
         )}
 
-        {section !== 'feedback' && status === 'loading' && <DashboardSkeleton />}
+        {/* Rakip sıralaması yorumlara bağlı değil: yorum olmasa da gösterilir */}
+        {section === 'competitors' && (
+          <CompetitorsSection business={business} competitor={competitor} onRetry={loadCompetitors} />
+        )}
 
-        {section !== 'feedback' && status === 'error' && (
+        {!standalone && status === 'loading' && <DashboardSkeleton />}
+
+        {!standalone && status === 'error' && (
           <Card>
             <EmptyState
               icon={CloudOff}
@@ -383,39 +433,25 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
           </Card>
         )}
 
-        {section !== 'feedback' && status === 'needs-reviews' && (
-          <Card>
-            <EmptyState
-              icon={MessageSquareText}
-              color="green"
-              title="Analiz için yorum ekleyin"
-              action={
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button variant="primary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>
-                    Yorum ekle
-                  </Button>
-                  <Button variant="secondary" icon={QrCode} onClick={() => openSection('feedback')}>
-                    QR ile topla
-                  </Button>
-                </div>
-              }
-            >
-              {isManual
-                ? 'Bu işletme Google’a bağlı değil. Müşteri yorumlarını yapıştırın ya da masalara QR kod koyup doğrudan müşterilerinizden toplayın.'
-                : 'Google bu işletme için henüz yorum paylaşmıyor. Yorumları elle ekleyin ya da QR kodla müşterilerinizden toplayın.'}
-            </EmptyState>
-          </Card>
+        {!standalone && status === 'needs-reviews' && (
+          <NeedsReviews
+            isGoogle={!isManual}
+            onPaste={() => setSheetOpen(true)}
+            onQr={() => openSection('feedback')}
+          />
         )}
 
         {status === 'ready' && analysis && (
           <>
             {section === 'overview' && (
-              <OverviewSection business={business} analysis={analysis} actions={actions} onNavigate={openSection} />
+              <div className="space-y-4">
+                <WeeklySummary weekly={weekly} onNavigate={openSection} onReport={() => setPrinting(true)} />
+                <OverviewSection business={business} analysis={analysis} actions={actions} onNavigate={openSection} />
+              </div>
             )}
             {section === 'reviews' && (
-              <ReviewsSection analysis={analysis} businessName={business.name} />
+              <ReviewsSection key={reviewsFilter} analysis={analysis} businessName={business.name} initialFilter={reviewsFilter} />
             )}
-            {section === 'competitors' && <CompetitorsSection business={business} competitor={competitor} onRetry={loadCompetitors} />}
             {section === 'actions' && (
               <ActionsSection actions={actions} source={analysis.suggestions_source} onToggle={toggleAction} />
             )}
@@ -430,9 +466,113 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
       {sheetOpen && (
         <AddReviewsSheet initialText={reviewsToText(manualReviews)} onClose={closeSheet} onSubmit={handleSaveReviews} />
       )}
+
+      {onboardingOpen && <Onboarding business={business} onFinish={finishOnboarding} onSkip={skipOnboarding} />}
+
+      {printing && analysis && (
+        <PrintReport business={business} analysis={analysis} actions={actions} competitor={competitor} weekly={weekly} onDone={endPrint} />
+      )}
+
+      {/* Alt sekme çubuğu (telefon ve tablet): başparmakla erişilebilir, iOS tarzı */}
+      <nav aria-label="İşletme paneli" className="chrome tabbar fixed inset-x-0 bottom-0 z-40 border-t border-separator lg:hidden">
+        <ul className="mx-auto flex max-w-xl">
+          {NAV_ITEMS.map((item) => {
+            const Icon = NAV_ICONS[item.value];
+            const active = section === item.value;
+            const count = status === 'ready' ? navCounts[item.value] : null;
+            return (
+              <li key={item.value} className="flex-1">
+                <button
+                  type="button"
+                  onClick={() => openSection(item.value)}
+                  aria-current={active ? 'page' : undefined}
+                  aria-label={item.label}
+                  className={cx(
+                    'press relative flex w-full flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] font-medium',
+                    active ? 'text-tint' : 'text-label-2'
+                  )}
+                >
+                  <Icon size={23} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                  <span>{TAB_LABELS[item.value]}</span>
+                  {item.value === 'actions' && count ? (
+                    <span className="absolute top-1 left-[calc(50%+6px)] min-w-4 rounded-full bg-[var(--ui-red)] px-1 text-[10px] leading-4 font-semibold text-white tnum">
+                      {count}
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 };
+
+/** Yorum yokken: üç yol + yorumlar gelince ne görüleceğinin soluk önizlemesi */
+const NeedsReviews = ({ isGoogle, onPaste, onQr }) => (
+  <div className="space-y-4">
+    <Card className="rise p-5 md:p-6">
+      <h2 className="title-2 text-label">İlk analiziniz için yorum gerekiyor</h2>
+      <p className="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-label-2">
+        {isGoogle
+          ? 'Google puanınız ve rakipleriniz hazır. Yorum metinlerini analiz edebilmemiz için aşağıdaki yollardan birini seçin.'
+          : 'Müşteri yorumlarınızı ekleyin ya da QR kodla toplamaya başlayın; analiz hemen hazırlanır.'}
+      </p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <button type="button" onClick={onPaste} className="press flex flex-col items-start gap-3 rounded-[16px] border border-separator bg-surface p-4 text-left hover:bg-surface-2">
+          <IconTile icon={ClipboardPaste} color="green" size={34} />
+          <span>
+            <span className="block text-[15px] font-semibold text-label">Yorumları yapıştır</span>
+            <span className="mt-0.5 block text-[13px] leading-snug text-label-2">Google Haritalar ya da başka bir yerden kopyaladıklarınız.</span>
+          </span>
+        </button>
+        <button type="button" onClick={onQr} className="press flex flex-col items-start gap-3 rounded-[16px] border border-separator bg-surface p-4 text-left hover:bg-surface-2">
+          <IconTile icon={QrCode} color="teal" size={34} />
+          <span>
+            <span className="block text-[15px] font-semibold text-label">QR kodla topla</span>
+            <span className="mt-0.5 block text-[13px] leading-snug text-label-2">Müşterileriniz masadan doğrudan size yazsın.</span>
+          </span>
+        </button>
+        <div className="flex flex-col items-start gap-3 rounded-[16px] border border-dashed border-separator p-4 opacity-70" aria-disabled="true">
+          <IconTile icon={Store} color="indigo" size={34} />
+          <span>
+            <span className="flex items-center gap-2 text-[15px] font-semibold text-label">
+              Google’a bağlan <Badge tone="tint">Yakında</Badge>
+            </span>
+            <span className="mt-0.5 block text-[13px] leading-snug text-label-2">Tüm Google yorumlarınız kendiliğinden gelecek.</span>
+          </span>
+        </div>
+      </div>
+    </Card>
+
+    {/* Soluk önizleme: yorumlar gelince bu ekran dolacak */}
+    <div className="relative" aria-hidden="true">
+      <div className="pointer-events-none space-y-4 opacity-55 [mask-image:linear-gradient(to_bottom,#000_35%,transparent)] select-none">
+        <Card className="p-5 md:p-6">
+          <p className="text-[13px] text-label-2">Duygu skoru</p>
+          <p className="hero-figure mt-1 text-label-3">—</p>
+          <div className="mt-4 flex h-3 overflow-hidden rounded-full">
+            <span className="w-[62%] bg-[var(--viz-pos)] opacity-50" />
+            <span className="w-[18%] bg-[var(--viz-neu)] opacity-50" />
+            <span className="w-[20%] bg-[var(--viz-neg)] opacity-50" />
+          </div>
+        </Card>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {['Google puanı', 'İncelenen yorum', 'Olumsuz yorum', 'Aksiyon planı'].map((l) => (
+            <Card key={l} className="px-5 py-4">
+              <p className="text-[13px] text-label-2">{l}</p>
+              <Skeleton className="mt-2 h-7 w-14 animate-none" />
+            </Card>
+          ))}
+        </div>
+      </div>
+      <p className="absolute inset-x-0 top-10 mx-auto w-fit rounded-full bg-surface px-3.5 py-1.5 text-[13px] font-medium text-label-2 shadow-sm ring-1 ring-[var(--ui-separator)]">
+        Yorumlar gelince burada duygu skoru, konu puanları ve haftalık özet görünecek
+      </p>
+    </div>
+  </div>
+);
 
 const DashboardSkeleton = () => (
   <div className="space-y-4" aria-busy="true" aria-label="Analiz hazırlanıyor">

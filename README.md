@@ -1,13 +1,33 @@
 # SentiMap
 
-B2C (müşteriler) için harita tabanlı yorumlama platformu ve B2B (işletmeler) için yapay zekâ destekli duygu analizi ve rakip analizi portalı.
+Kafe ve restoranlar için müşteri yorumu yönetimi: yorumları okur, neyin sevildiğini ve neyin aksadığını sade bir dille söyler, yanıt taslağı hazırlar ve haftalık aksiyona çevirir. Yanında gezginler için kişisel gezi planlayıcı bulunur.
 
-**Teknolojiler:** React (Vite) · TailwindCSS · Python (Flask) · Google Places API · Google Gemini
+**Teknolojiler:** React 19 (Vite) · Tailwind CSS v4 · Python (Flask) · Google Places API (New) · Google Gemini · OpenStreetMap
 
-- **İşletme paneli:** Yorum duygu analizi, anahtar kelimeler, rakip karşılaştırması ve aksiyon planı.
-- **Gezgin paneli:**
-  - *Gezi Planla* (GezginAsistan): 4 adımlı tercih anketi, 3 alternatif rota, rota haritası ve planı sohbetle düzenleme.
-  - *Mekan Keşfet*: Yakındaki mekanların müşteri yorumlarının özeti.
+### İşletme paneli
+
+| Bölüm | Ne yapar |
+| --- | --- |
+| **Genel Bakış** | Duygu skoru, olumlu/olumsuz dağılımı, konu puanları (lezzet, servis, fiyat, temizlik, ortam) |
+| **Haftalık özet** | Bu hafta / geçen hafta karşılaştırması, en sık şikâyet, tek tıkla olumsuz yorumlara geçiş |
+| **Yorumlar** | Filtrelenebilir yorum listesi ve yapay zekâ **yanıt asistanı** (samimi / resmi ton) |
+| **QR Geri Bildirim** | Masalar için QR kod; müşteri uygulama indirmeden puan ve yorum bırakır |
+| **Rakipler** | Yakındaki benzer işletmelerle Google puanı ve değerlendirme sayısına göre sıralama |
+| **Aksiyon Planı** | Yorumlardan çıkan, önceliklendirilmiş yapılacaklar listesi |
+| **PDF rapor** | Tüm analizin yazdırılabilir A4 raporu (tarayıcıdan "PDF olarak kaydet") |
+
+Ayrıca: ilk girişte 3 adımlı **kurulum sihirbazı**, yorum yokken yol gösteren boş durum ekranı, mobilde alt sekme çubuğu ve **açık / koyu / sistem** teması.
+
+### Gezgin paneli
+
+- *Gezi Planla* (GezginAsistan): 4 adımlı tercih anketi, 3 alternatif rota, rota haritası ve planı sohbetle düzenleme.
+- *Mekan Keşfet*: Yakındaki mekanların müşteri yorumlarının özeti.
+
+### Tanıtım sayfası ve demo
+
+Giriş yapılmamışken tanıtım sayfası açılır (özellikler, nasıl çalışır, fiyat / erken erişim, SSS). **Giriş yap** (`#giris`) mevcut kullanıcıyı, **Ücretsiz başlayın** (`#basla`) yeni işletme kaydını açar. **Demoyu inceleyin** kayıt olmadan örnek verilerle dolu bir kafe paneli açar. Sunum akışı için [DEMO.md](DEMO.md)'ye bakın.
+
+> **Not:** Hesap sistemi henüz demo aşamasında: işletme girişi yönetici PIN'i ile yapılır (`1234`) ve elle eklenen yorumlar tarayıcıda saklanır. Google İşletme Profili bağlantısı (tüm Google yorumlarının otomatik gelmesi) yol haritasındadır.
 
 ## Hızlı başlangıç
 
@@ -40,6 +60,7 @@ Tüm ayarlar proje kökündeki **tek `.env` dosyasında**. Anahtarlar yalnızca 
 | `GEMINI_MODEL` | İsteğe bağlı model adı; boşsa erişilebilen en yeni Flash modeli otomatik seçilir | — |
 | `GOOGLE_PLACES_API_KEY` | İşletme arama, Google yorumları, mekan keşfi, rakip analizi | Aylık ücretsiz kota; faturalandırma hesabı (kart) gerekir |
 | `DATABASE_URL` | Varsayılan yerel SQLite; üretimde PostgreSQL | — |
+| `VITE_WHATSAPP_NUMBER` | Tanıtım sayfasındaki WhatsApp iletişim düğmeleri (ülke koduyla, örn. `905xxxxxxxxx`); boşsa gizlenir | — |
 
 `.env` git'e eklenmez; anahtarlarınızı yalnızca bu dosyaya yazın. Değiştirdikten sonra `npm run dev`'i yeniden başlatın.
 
@@ -60,7 +81,7 @@ Tüm ayarlar proje kökündeki **tek `.env` dosyasında**. Anahtarlar yalnızca 
 5. **Places API (New) → Quotas** bölümünden günlük istek sınırı koyun; **Billing → Budgets & alerts** ile bütçe uyarısı ekleyin.
 6. `.env` içinde `GOOGLE_PLACES_API_KEY=` satırına yapıştırın.
 
-Maliyeti düşük tutmak için uygulama liste aramalarında yorum istemez. Yorumlar yalnızca bir işletme açıldığında çekilir, rakip analizi de yalnızca **Rakipler** sekmesi açıldığında çalışır.
+Maliyeti düşük tutmak için uygulama liste aramalarında yorum istemez. Yorumlar yalnızca bir işletme açıldığında çekilir, rakip analizi de yalnızca **Rakipler** sekmesi açıldığında çalışır. Google, Places API üzerinden bir işletme için en fazla 5 yorum paylaşır; bu yüzden panel elle yapıştırılan yorumları ve QR geri bildirimlerini de analize katar.
 
 ## Dağıtım (tek servis)
 
@@ -79,6 +100,17 @@ SentiMap/
 ├── scripts/            # komutların Node betikleri (ek paket gerektirmez)
 ├── .env.example        # tek yapılandırma şablonu
 ├── Dockerfile          # frontend + backend tek imaj
+├── DEMO.md             # sunum senaryosu
 ├── frontend/           # React + Vite arayüzü
+│   └── src/
+│       ├── App.jsx             # tanıtım sayfası / giriş / paneller arası yönlendirme
+│       ├── ui/                 # ortak bileşenler (ui.jsx), logo (Brand.jsx), tema (ThemeSwitch.jsx)
+│       ├── views/landing/      # tanıtım sayfası
+│       ├── views/business/     # işletme paneli bölümleri, sihirbaz, haftalık özet, PDF rapor
+│       ├── views/customer/     # gezgin paneli (gezi planı, mekan keşfi)
+│       └── services/           # API istemcisi ve demo verileri
 └── backend/            # Flask API (+ derlenmiş arayüz: backend/dist)
+    ├── app/routes/     # API uçları
+    ├── app/services/   # duygu analizi, rakip analizi, Places ve Gemini istemcileri
+    └── tests/          # pytest birim testleri
 ```

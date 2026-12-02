@@ -270,15 +270,27 @@ const BusinessPreview = () => (
 );
 
 /* ------------------------------ Ekran ------------------------------ */
-export const AuthView = ({ onAuthSuccess, caps }) => {
-  const [role, setRole] = useState('customer');
+// mode: 'signup' (yeni işletme, "Hemen başlayın") | 'login' (mevcut kullanıcı, "Giriş yap")
+const CARD_TEXT = {
+  signup: { title: 'İşletmenizi ekleyin', text: 'Ücretsiz başlayın, kredi kartı gerekmez.', switchText: 'Zaten kullanıyor musunuz?', switchLabel: 'Giriş yapın', switchHash: 'giris' },
+  login: { title: 'Tekrar hoş geldiniz', text: 'Panelinize girmek için işletmenizi seçin.', switchText: 'SentiMap’te yeni misiniz?', switchLabel: 'İşletmenizi ekleyin', switchHash: 'basla' },
+};
+
+export const AuthView = ({ onAuthSuccess, caps, initialRole = 'business', mode = 'login', onBack }) => {
+  const [role, setRole] = useState(initialRole);
   const [demoBusy, setDemoBusy] = useState(false);
+  const card = CARD_TEXT[mode] || CARD_TEXT.login;
 
   return (
     <div className="ambient flex flex-1">
     <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-10 px-4 py-10 md:px-8 lg:grid-cols-2 lg:gap-16 lg:py-16">
       <div className="space-y-8">
         <div>
+          {onBack && (
+            <button type="button" onClick={onBack} className="press -ml-2 mb-4 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[14px] font-medium text-tint hover:bg-control">
+              <ChevronLeft size={16} aria-hidden="true" /> Ana sayfa
+            </button>
+          )}
           <h1 className="text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.035em] text-label">
             Yorumları anlayın.
             <br />
@@ -305,16 +317,16 @@ export const AuthView = ({ onAuthSuccess, caps }) => {
       </div>
 
       <Card className="w-full p-6 sm:p-7">
-        <h2 className="title-2 text-label">Başlayın</h2>
-        <p className="mt-1 text-[14px] text-label-2">Nasıl kullanacağınızı seçin.</p>
+        <h2 className="title-2 text-label">{card.title}</h2>
+        <p className="mt-1 text-[14px] text-label-2">{card.text}</p>
         <SegmentedControl
           label="Hesap türü"
           value={role}
           onChange={setRole}
           className="mt-5 w-full"
           options={[
-            { value: 'customer', label: 'Gezgin' },
             { value: 'business', label: 'İşletme' },
+            { value: 'customer', label: 'Gezgin' },
           ]}
         />
         <div className="mt-6">
@@ -348,6 +360,12 @@ export const AuthView = ({ onAuthSuccess, caps }) => {
               : 'İstanbul’un gerçek mekanlarıyla hazırlanmış 3 rotalı örnek bir plan açılır.'}
           </p>
         </div>
+        {onBack && (
+          <p className="mt-5 text-center text-[14px] text-label-2">
+            {card.switchText}{' '}
+            <a href={`#${card.switchHash}`} className="font-medium text-tint hover:underline">{card.switchLabel}</a>
+          </p>
+        )}
       </Card>
     </div>
     </div>

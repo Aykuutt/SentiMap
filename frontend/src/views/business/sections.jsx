@@ -356,8 +356,8 @@ const ReplySheet = ({ review, businessName, onClose }) => {
 /* ------------------------------------------------------------------ */
 /* YORUMLAR                                                            */
 /* ------------------------------------------------------------------ */
-export const ReviewsSection = ({ analysis, businessName }) => {
-  const [filter, setFilter] = useState('all');
+export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }) => {
+  const [filter, setFilter] = useState(initialFilter);
   const [replyTo, setReplyTo] = useState(null);
   const reviews = useMemo(() => analysis.analyzed_reviews || [], [analysis]);
   const counts = useMemo(

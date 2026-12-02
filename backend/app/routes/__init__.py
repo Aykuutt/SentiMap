@@ -216,6 +216,8 @@ def analyze_reviews():
                 'sentiment_score': score,
                 'sentiment_label': label,
                 'source': rev.get('source') or None,
+                # Haftalık özet için gerçek tarih (QR: created_at, Google: publish_time)
+                'date': rev.get('created_at') or rev.get('publish_time') or None,
             })
             
         avg_score = int(total_score / len(reviews)) if reviews else 50

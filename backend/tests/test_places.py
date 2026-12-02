@@ -114,5 +114,16 @@ class CompetitorAnalyzerTests(unittest.TestCase):
         self.assertIn('ortalamasının', report['regional_summary'])
 
 
+    @mock.patch.dict(os.environ, {'GOOGLE_PLACES_API_KEY': 'test-key'}, clear=True)
+    @mock.patch('app.services.places_client.details')
+    @mock.patch('app.services.places_client.search_nearby')
+    def test_ties_ranked_by_review_count_and_target_gets_its_count(self, nearby, details):
+        nearby.return_value = [{'id': 'r1', 'name': 'Rakip', 'rating': 4.5, 'total_ratings': 2335}]
+        details.side_effect = lambda pid: {'reviews': [], 'rating': 4.5, 'total_ratings': 528} if pid == 'me' else {'reviews': []}
+        report = competitor_analyzer.generate_ranking_report('me', 'Biz', 4.5, 41.0, 29.0, 'Kafe')
+        self.assertEqual([b['name'] for b in report['ranking']], ['Rakip', 'Biz'])
+        self.assertEqual(report['ranking'][1]['total_ratings'], 528)
+
+
 if __name__ == '__main__':
     unittest.main()
