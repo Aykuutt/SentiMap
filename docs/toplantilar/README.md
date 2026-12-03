@@ -1,0 +1,29 @@
+# 📋 Haftalık toplantı notları
+
+Sorumlu: **Dilara Başer**
+
+Dosya adı: `hafta-XX.md` · Toplantı haftanın son günü, ~20 dakika.
+
+## Şablon
+
+```markdown
+# Hafta XX toplantısı — GG.AA.YYYY
+
+Katılanlar: …
+
+## Ne bitti
+- Sude: …
+- Ece: …
+- Nuri Enes: …
+- Tuana: …
+- Dilara: …
+
+## Ne kaldı / neden
+- …
+
+## Alınan kararlar
+- …
+
+## Sonraki haftaya notlar
+- …
+```
