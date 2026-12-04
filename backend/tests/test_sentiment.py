@@ -38,8 +38,7 @@ class AnalyzeTextTests(unittest.TestCase):
         self.assertEqual(self.label('Kahve iyiydi ama servis yavaştı'), 'neutral')
 
     def test_empty(self):
-        # Gecici: CI kirmizi kontrol dogrulamasi (hemen geri alinacak)
-        self.assertEqual(analyze_text(''), (999, 'positive'))
+        self.assertEqual(analyze_text(''), (50, 'neutral'))
 
 
 class SentimentTermsTests(unittest.TestCase):
