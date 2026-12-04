@@ -49,19 +49,39 @@ Takıldığın an **beklemeden** yaz: önce kontrolcüne, çözülmezse yönetic
 
 ## 4. Kurulum (bir kez)
 
-Gerekenler: [Git](https://git-scm.com), [Node.js 18+](https://nodejs.org), [Python 3.11+](https://www.python.org).
+Gerekenler:
+- [Git](https://git-scm.com)
+- [Node.js](https://nodejs.org) **20.19+ veya 22.12+** (Vite 8, Node 18 ile çalışmaz; güncel LTS sürümü önerilir)
+- [Python](https://www.python.org) **3.11 veya 3.12** *(Python 3.13'te aşağıdaki `psycopg2-binary` notuna bakın)*
 
 ```bash
 git clone https://github.com/Aykuutt/SentiMap.git
 cd SentiMap
-npm run setup      # Python ortamı, paketler ve .env dosyası
-npm run dev        # http://localhost:5173
+npm run setup      # Python ortamı (.venv), paketler ve .env dosyası
+npm run dev        # Frontend (http://localhost:5173) + Backend (http://localhost:8080)
 ```
+
+Kurulumun çalıştığını doğrulamak için:
+- Tarayıcıda **http://localhost:5173** adresini açın (tanıtım sayfası görünmeli).
+- Yeni bir terminalde `npm test` (backend testleri — `.env` veya API anahtarı olmadan da geçer) ve `npm run build` (frontend derlemesi) komutlarını deneyin.
 
 **Anahtarlar (`.env` dosyası, proje kökünde):**
 - `GEMINI_API_KEY` — **kendi** ücretsiz anahtarını al: <https://aistudio.google.com> → *Get API key*. Kart istemez.
 - `GOOGLE_PLACES_API_KEY` — **boş bırak.** Bu anahtar ücretli bir hesaba bağlı ve paylaşılmaz. Site anahtarsız da çalışır (işletme elle eklenir, yorumlar yapıştırılır).
+- `.env` dosyasını düzenledikten sonra çalışan `npm run dev` penceresini `Ctrl+C` ile kapatıp yeniden başlatın.
 - Panele girmek için: tanıtım sayfasında **Demoyu inceleyin**, ya da **Giriş yap** → işletme adı yaz → PIN `1234`.
+
+**Sık karşılaşılan kurulum sorunları (özellikle Windows):**
+- **`Error: pg_config executable not found` (`psycopg2-binary==2.9.9` hatası):** Makinede **Python 3.13** kuruluysa `psycopg2-binary==2.9.9` için hazır paket olmadığından `npm run setup` bu hatayla durur. En temiz çözüm **Python 3.11 veya 3.12** kurup `backend/.venv` klasörünü silerek `npm run setup` komutunu tekrar çalıştırmaktır. Python 3.13 ile devam etmek isterseniz `psycopg2-binary` yalnızca üretimdeki PostgreSQL için kullanıldığından (yerelde SQLite çalışır) paketleri şu şekilde kurabilirsiniz:
+  ```bash
+  # Windows (PowerShell / CMD) — proje kökünde:
+  backend\.venv\Scripts\python.exe -m pip install Flask==3.0.3 Flask-Cors==4.0.1 Flask-SQLAlchemy==3.1.1 SQLAlchemy==2.0.49 python-dotenv==1.0.1 requests==2.34.0 google-genai==3.6.1 gunicorn==22.0.0
+  npm --prefix frontend install
+  copy .env.example .env
+  ```
+- **Windows'ta `python` komutu Microsoft Store'u açıyor veya bulunamıyor:** Python kurulum ekranında mutlaka **"Add python.exe to PATH"** seçeneğini işaretleyin ve terminali kapatıp yeniden açın.
+- **PowerShell'de `running scripts is disabled` hatası:** PowerShell'de bir kez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` çalıştırın ya da komutları **Git Bash** / **Command Prompt (CMD)** üzerinden verin.
+- **`.env` dosyası oluşmadıysa:** `npm run setup` yarıda hata verirse `.env` kopyalanmadan çıkabilir. Proje kökünde `.env.example` dosyasını `.env` adıyla kopyalayın (`copy .env.example .env` veya macOS/Linux'ta `cp .env.example .env`).
 
 ## 5. Bir görevi yapma adımları
 
