@@ -24,7 +24,7 @@ const useMediaQuery = (query) => {
 const WELCOME = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Merhaba, ben GezginAsistan. Planınızı yazarak değiştirebilirsiniz: “daha ekonomik olsun”, “müze ekle” gibi.',
+  text: 'Merhaba, ben SentiMap gezi asistanı. Planınızı yazarak değiştirebilirsiniz: “daha ekonomik olsun”, “müze ekle” gibi.',
 };
 
 const load = () => {
@@ -73,7 +73,7 @@ export const TripPlanner = () => {
       if (result.assistant_message) addMessage('assistant', result.assistant_message);
       return true;
     } catch (err) {
-      setError(err?.response?.data?.message || 'Plan sunucusuna ulaşılamadı. Backend çalışıyor mu?');
+      setError(err?.response?.data?.message || 'Gezi planı şu an hazırlanamadı. Biraz sonra tekrar deneyin.');
       return false;
     } finally {
       setBusy(false);
@@ -114,7 +114,7 @@ export const TripPlanner = () => {
         <TripQuiz initial={prefs || DEFAULT_PREFS} onComplete={handleQuizComplete} busy={busy} />
         {plan && (
           <div className="text-center">
-            <Button variant="plain" onClick={() => setEditing(false)}>Mevcut plana dön</Button>
+            <Button variant="plain" onClick={() => setEditing(false)}>Mevcut plana dönün</Button>
           </div>
         )}
       </div>
@@ -160,7 +160,7 @@ export const TripPlanner = () => {
             <h2 className="title-large mt-1 text-label">{plan.city_name}</h2>
           </div>
           <Button variant="secondary" icon={SlidersHorizontal} onClick={() => setEditing(true)} className="self-start bg-surface/70 backdrop-blur">
-            Tercihleri düzenle
+            Tercihleri düzenleyin
           </Button>
         </div>
         <ul className="mt-5 flex flex-wrap gap-2">

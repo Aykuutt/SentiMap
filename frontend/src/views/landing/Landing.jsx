@@ -19,11 +19,11 @@ const MiniBar = ({ value }) => (
 const ScreenAnalysis = () => (
   <div className="space-y-3">
     <div className="card hero-surface p-4" style={{ '--hero-a': 'var(--sys-green)', '--hero-b': 'var(--sys-teal)' }}>
-      <p className="text-[11px] text-label-2">Duygu skoru</p>
+      <p className="text-[11px] text-label-2">Memnuniyet puanı</p>
       <p className="text-[34px] font-bold leading-none tracking-[-0.03em] text-label">
         78 <span className="text-[13px] font-medium text-label-3">/ 100</span>
       </p>
-      <p className="mt-1.5 text-[11px] text-label-2">128 yorumun %68’i olumlu</p>
+      <p className="mt-1.5 text-[11px] text-label-2">128 yorum · %68 olumlu</p>
       <div className="mt-2.5 flex h-2 overflow-hidden rounded-full">
         <span style={{ width: '68%', background: 'var(--viz-pos)' }} />
         <span style={{ width: '14%', background: 'var(--viz-neu)' }} />
@@ -155,7 +155,7 @@ const ScreenActions = () => (
 );
 
 const SHOWCASE = [
-  { value: 'analysis', label: 'Analiz', screen: ScreenAnalysis, nav: 'overview', caption: 'Duygu skoru ve yorum dağılımı tek bakışta.' },
+  { value: 'analysis', label: 'Analiz', screen: ScreenAnalysis, nav: 'overview', caption: 'Memnuniyet puanı ve yorum dağılımı tek bakışta.' },
   { value: 'aspects', label: 'Konular', screen: ScreenAspects, nav: 'overview', caption: 'Lezzetten temizliğe beş konu, 10 üzerinden puan.' },
   { value: 'reply', label: 'Yanıt', screen: ScreenReply, nav: 'reviews', caption: 'Her yoruma özel, işletmenizin ağzından yanıt taslağı.' },
   { value: 'qr', label: 'QR', screen: ScreenQr, nav: 'feedback', caption: 'Masadaki kodla müşteriler doğrudan size yazar.' },
@@ -164,11 +164,11 @@ const SHOWCASE = [
 ];
 
 const PREVIEW_NAV = [
-  { key: 'overview', icon: LayoutGrid, color: 'blue', label: 'Genel Bakış' },
+  { key: 'overview', icon: LayoutGrid, color: 'blue', label: 'Genel bakış' },
   { key: 'reviews', icon: MessageSquareText, color: 'green', label: 'Yorumlar' },
-  { key: 'feedback', icon: QrCode, color: 'teal', label: 'QR Geri Bildirim' },
+  { key: 'feedback', icon: QrCode, color: 'teal', label: 'QR geri bildirimi' },
   { key: 'competitors', icon: Trophy, color: 'orange', label: 'Rakipler' },
-  { key: 'actions', icon: ListChecks, color: 'purple', label: 'Aksiyon Planı' },
+  { key: 'actions', icon: ListChecks, color: 'purple', label: 'Yapılacaklar' },
 ];
 
 /** Panel önizlemesi: yarı saydam pencere, solda gerçek paneldeki gibi kenar çubuğu */
@@ -234,7 +234,7 @@ const Preview = ({ active }) => {
 const STEPS = [
   { icon: Store, title: 'İşletmenizi bulun', text: 'Google’da işletmenizi arayın. Puanınız, adresiniz ve rakipleriniz kendiliğinden gelir.' },
   { icon: QrCode, title: 'Yorumları toplayın', text: 'Mevcut yorumlarınızı ekleyin, masalara QR kodunuzu koyun.' },
-  { icon: Sparkles, title: 'Her hafta aksiyon alın', text: 'Haftalık özetle neyin değiştiğini görün, yanıtları asistana yazdırın.' },
+  { icon: Sparkles, title: 'Her hafta harekete geçin', text: 'Haftalık özetle neyin değiştiğini görün, yanıtları asistana yazdırın.' },
 ];
 
 const AUDIENCES = [
@@ -243,21 +243,21 @@ const AUDIENCES = [
     title: 'Kahvenizden servisinize, her ayrıntı için',
     text: 'Kafelerde yorumlar çoğunlukla bekleme süresi, ortam ve fiyat üzerine yoğunlaşır. SentiMap bunları ayrı ayrı izler, hangisinin puanınızı düşürdüğünü gösterir.',
     points: ['Yoğun saatlerdeki servis şikâyetlerini yakalayın', 'Çalışanlarla paylaşılacak haftalık özet', 'Masalara QR ile anlık geri bildirim'],
-    cta: 'Kafem için başla',
+    cta: 'Kafeniz için başlayın',
   },
   {
     value: 'restoran', label: 'Restoranlar', icon: UtensilsCrossed, color: 'orange', role: 'business',
     title: 'Mutfaktan salona tüm deneyimi ölçün',
     text: 'Lezzet ve porsiyon yorumlarını servis ve temizlikten ayırarak mutfak ile salon ekibine ayrı ayrı geri bildirim verin.',
     points: ['Lezzet ve servis puanlarını ayrı izleyin', 'Olumsuz yorumlara hızlı ve özenli yanıt', 'Bölgedeki rakiplerle karşılaştırma'],
-    cta: 'Restoranım için başla',
+    cta: 'Restoranınız için başlayın',
   },
   {
     value: 'gezgin', label: 'Gezginler', icon: Route, color: 'blue', role: 'customer',
     title: 'Gezginler için kişisel rota planlayıcı',
     text: 'Şehri, ilgi alanlarınızı ve bütçenizi seçin; yapay zekâ size üç farklı gezi rotası hazırlasın, harita üzerinde görün.',
     points: ['İlgi alanınıza göre üç alternatif rota', 'Toplu taşıma ve yürüyüş bilgisi', 'Sohbetle planı değiştirin'],
-    cta: 'Gezi planla',
+    cta: 'Gezinizi planlayın',
   },
 ];
 
@@ -268,7 +268,7 @@ const whatsappUrl = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURICompone
 const PLAN_FEATURES = [
   'Sınırsız yorum analizi ve konu puanları',
   'Yapay zekâ yanıt asistanı',
-  'Masalar için QR geri bildirim',
+  'Masalar için QR geri bildirimi',
   'Rakip sıralaması ve haftalık özet',
   'PDF rapor',
 ];
@@ -280,7 +280,7 @@ const FAQ = [
   },
   {
     q: 'Google yorumlarım otomatik gelir mi?',
-    a: 'İşletmenizin Google puanı, adresi ve rakipleri şu an otomatik geliyor. Yorumların tamamını otomatik almak için Google İşletme Profili bağlantısı üzerinde çalışıyoruz; o zamana kadar yorumlarınızı yapıştırabilir ya da QR kodla toplayabilirsiniz.',
+    a: 'İşletmenizin Google puanı, adresi ve rakipleri şu an otomatik geliyor. Yorumların tamamını otomatik almak için Google hesabı bağlantısı üzerinde çalışıyoruz; o zamana kadar yorumlarınızı yapıştırabilir ya da QR kodla toplayabilirsiniz.',
   },
   { q: 'Müşterilerimin bir uygulama indirmesi gerekir mi?', a: 'Hayır. QR kodu okutan müşteri, tarayıcıda açılan kısa bir formla puan ve yorum bırakır.' },
   { q: 'Yapay zekânın yazdığı yanıtlar kendiliğinden yayınlanır mı?', a: 'Hayır. Asistan yalnızca taslak hazırlar. Siz okuyup düzenledikten sonra kopyalayıp kullanırsınız.' },
@@ -350,7 +350,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
             <span className="hidden sm:block">
               <ThemeSwitch theme={theme} onChange={onThemeChange} />
             </span>
-            <Button variant="plain" size="sm" onClick={onLogin}>Giriş yap</Button>
+            <Button variant="plain" size="sm" onClick={onLogin}>Giriş yapın</Button>
           </div>
         </div>
       </header>
@@ -384,7 +384,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
                 {demoBusy ? 'Hazırlanıyor…' : 'Demoyu inceleyin'}
               </Button>
             </div>
-            <p className="mt-3 text-[13px] text-label-3">Demo işletme hemen açılır, kayıt gerekmez.</p>
+            <p className="mt-3 text-[13px] text-label-3">Örnek işletme hemen açılır, kayıt gerekmez.</p>
 
             <div className="mt-14 mb-6 flex justify-center">
               <div className="-mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -402,7 +402,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <SectionHead
               eyebrow="Özellikler"
-              title="Yorumlardan aksiyona, tek platformda."
+              title="Yorumdan yapılacaklara, tek yerde."
               text="Analizle başlayın; QR kodu, yanıt asistanını ve raporları ihtiyaç duydukça kullanın. Hepsi aynı veriyle çalışır."
             />
             <ul className="mt-14 grid gap-4 md:grid-cols-3">
@@ -421,15 +421,15 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
               <Bento icon={MessageSquareReply} color="green" title="Yanıt asistanı" text="Samimi ya da resmi tonda, yoruma özel yanıt taslağı. Siz onaylayıp kopyalarsınız.">
                 <ScreenReply />
               </Bento>
-              <Bento icon={QrCode} color="teal" title="QR geri bildirim" text="Müşteriler uygulama indirmeden yorum bırakır. Şikâyeti Google’a düşmeden önce siz duyarsınız.">
+              <Bento icon={QrCode} color="teal" title="QR geri bildirimi" text="Müşteriler uygulama indirmeden yorum bırakır. Şikâyeti Google’a düşmeden önce siz duyarsınız.">
                 <div className="flex items-center justify-center py-1">
                   <div className="card p-3"><QrArt cell="h-2 w-2" /></div>
                 </div>
               </Bento>
-              <Bento icon={Trophy} color="yellow" title="Rakip sıralaması" text="Yakınınızdaki benzer işletmelerle Google puanı ve değerlendirme sayısına göre karşılaştırılın.">
+              <Bento icon={Trophy} color="yellow" title="Rakip sıralaması" text="Yakınınızdaki benzer işletmelerle Google puanı ve değerlendirme sayısına göre kendinizi karşılaştırın.">
                 <ScreenRivals />
               </Bento>
-              <Bento icon={ClipboardList} color="purple" title="Aksiyon planı" text="Yorumlardan çıkan öneriler önceliklendirilmiş bir yapılacaklar listesine dönüşür.">
+              <Bento icon={ClipboardList} color="purple" title="Yapılacaklar" text="Yorumlardan çıkan öneriler, önem sırasına dizilmiş bir listeye dönüşür.">
                 <ScreenActions />
               </Bento>
               <Bento
@@ -447,7 +447,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
               <IconTile icon={Store} color="indigo" size={40} />
               <div className="flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-[16px] font-semibold text-label">
-                  Google İşletme Profili bağlantısı <Badge tone="tint">Yakında</Badge>
+                  Google hesabı bağlantısı <Badge tone="tint">Yakında</Badge>
                 </p>
                 <p className="mt-1 text-[14px] leading-relaxed text-label-2">
                   Google hesabınızı bağladığınızda tüm yorumlarınız kendiliğinden gelecek ve yanıtlarınızı doğrudan Google’da yayınlayabileceksiniz.
@@ -613,7 +613,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
           <div>
             <Logo size={24} textClassName="text-[15px]" />
             <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-label-2">
-              Kafe ve restoranlar için müşteri yorumu analizi, yanıt asistanı ve QR geri bildirim.
+              Kafe ve restoranlar için müşteri yorumu analizi, yanıt asistanı ve QR geri bildirimi.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-label-2">
@@ -625,7 +625,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
                 İletişim
               </a>
             )}
-            <button type="button" onClick={() => onStart('customer', 'login')} className="hover:text-label">Gezgin girişi</button>
+            <button type="button" onClick={() => onStart('customer', 'login')} className="hover:text-label">Gezgin olarak giriş yapın</button>
             <span className="sm:hidden"><ThemeSwitch theme={theme} onChange={onThemeChange} /></span>
             <span className="text-label-3">© 2026 SentiMap</span>
           </div>

@@ -35,12 +35,12 @@ export const FeedbackSection = ({ page, entries, status, error, businessName, on
           title="Masalardan geri bildirim toplayın"
           action={
             <Button variant="primary" icon={QrCode} onClick={onCreate} disabled={status === 'creating'}>
-              {status === 'creating' ? 'Oluşturuluyor…' : 'QR kodumu oluştur'}
+              {status === 'creating' ? 'Oluşturuluyor…' : 'QR kodumu oluşturun'}
             </Button>
           }
         >
-          Müşterileriniz QR kodu okutup 10 saniyede puan ve yorum bırakır. Google’ın 5 yorum sınırı olmadan, olumsuz
-          deneyimleri herkese açılmadan önce öğrenirsiniz.
+          Müşterileriniz QR kodu okutup 10 saniyede puan ve yorum bırakır. Yorumlar sınırsız sayıda, doğrudan size gelir;
+          olumsuz deneyimleri herkese açılmadan önce öğrenirsiniz.
         </EmptyState>
         {error && <p className="px-5 pb-5 text-center text-[14px] text-negative">{error}</p>}
       </Card>
@@ -76,28 +76,28 @@ export const FeedbackSection = ({ page, entries, status, error, businessName, on
               download={`${businessName}-qr.png`}
               className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-tint px-3 text-[13px] font-medium text-on-tint"
             >
-              <Download size={15} aria-hidden="true" /> PNG indir
+              <Download size={15} aria-hidden="true" /> QR görselini indirin
             </a>
-            <Button variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Kopyalandı' : 'Bağlantıyı kopyala'}</Button>
+            <Button variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Kopyalandı' : 'Bağlantıyı kopyalayın'}</Button>
             <a
               href={url}
               target="_blank"
               rel="noreferrer"
               className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-control px-3 text-[13px] font-medium text-tint hover:bg-control-strong"
             >
-              <ExternalLink size={15} aria-hidden="true" /> Formu aç
+              <ExternalLink size={15} aria-hidden="true" /> Formu açın
             </a>
           </div>
           <p className="mt-4 text-center text-[12px] leading-relaxed text-label-3">
             Masalara, menüye veya fişe ekleyin.
-            {isLocal && ' Şu an bilgisayarınızın yerel adresini gösteriyor; site yayınlandığında QR otomatik olarak gerçek adresi gösterir.'}
+            {isLocal && ' Bu QR kod şu an yalnızca bu bilgisayarda çalışır; site yayına girince kendiliğinden güncellenir.'}
           </p>
         </Card>
 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <Card className="rise px-5 py-4">
-              <p className="text-[13px] text-label-2">Gelen geri bildirim</p>
+              <p className="text-[13px] text-label-2">Gelen QR geri bildirimi</p>
               <p className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-label">{entries.length}</p>
             </Card>
             <Card className="rise px-5 py-4">
@@ -113,9 +113,9 @@ export const FeedbackSection = ({ page, entries, status, error, businessName, on
             <CardHeader
               icon={Inbox}
               color="teal"
-              title="Son geri bildirimler"
-              subtitle="Analize ve aksiyon planına otomatik eklenir"
-              accessory={<Button variant="plain" size="sm" icon={RotateCw} onClick={onRefresh} disabled={status === 'loading'}>Yenile</Button>}
+              title="Son QR geri bildirimleri"
+              subtitle="Özete ve yapılacaklara kendiliğinden eklenir"
+              accessory={<Button variant="plain" size="sm" icon={RotateCw} onClick={onRefresh} disabled={status === 'loading'}>Yenileyin</Button>}
             />
             {status === 'loading' && !entries.length ? (
               <div className="space-y-3 px-5 pb-5">{[0, 1].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
@@ -133,7 +133,7 @@ export const FeedbackSection = ({ page, entries, status, error, businessName, on
                 ))}
               </ul>
             ) : (
-              <p className="px-5 pb-5 text-[14px] text-label-2">Henüz geri bildirim yok. “Formu aç” ile kendiniz deneyebilirsiniz.</p>
+              <p className="px-5 pb-5 text-[14px] text-label-2">Henüz QR geri bildirimi yok. “Formu açın” düğmesiyle kendiniz deneyebilirsiniz.</p>
             )}
             {error && <p className="px-5 pb-4 text-[13px] text-negative">{error}</p>}
           </Card>

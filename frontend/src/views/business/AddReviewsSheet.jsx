@@ -25,7 +25,7 @@ const SAMPLE = [
   '5 | Kahveler çok taze, çalışanlar güler yüzlü. Kesinlikle tekrar geleceğiz.',
   '4 | Tatlılar lezzetliydi ama hafta sonu biraz bekledik.',
   '2 | Sipariş geç geldi, çay soğuktu. Garson ilgisizdi.',
-  '5 | Mekan ferah ve temiz, fiyatlar uygun.',
+  '5 | Mekân ferah ve temiz, fiyatlar uygun.',
   '3 | Fena değil ama porsiyonlar az.',
   '1 | Hiç iyi değil, tavsiye etmiyorum.',
 ].join('\n');
@@ -52,7 +52,7 @@ export const AddReviewsSheet = ({ initialText = '', onClose, onSubmit }) => {
         className="sheet card relative m-0 flex max-h-[90vh] w-full max-w-xl flex-col rounded-b-none sm:m-4 sm:rounded-[18px]"
       >
         <div className="flex items-center justify-between px-5 pt-5">
-          <h2 id="add-reviews-title" className="title-2 text-label">Yorumları ekle</h2>
+          <h2 id="add-reviews-title" className="title-2 text-label">Yorumları ekleyin</h2>
           <button
             type="button"
             onClick={onClose}
@@ -86,13 +86,13 @@ export const AddReviewsSheet = ({ initialText = '', onClose, onSubmit }) => {
           <div className="mt-2 flex items-center justify-between text-[12px] text-label-3">
             <span className="tnum">{count} yorum</span>
             <button type="button" className="font-medium text-tint hover:underline" onClick={() => setText(SAMPLE)}>
-              Örnek yorumlarla doldur
+              Örnek yorumlarla doldurun
             </button>
           </div>
           <div className="mt-5 flex justify-end gap-2">
-            <Button variant="quiet" onClick={onClose}>Vazgeç</Button>
+            <Button variant="quiet" onClick={onClose}>Vazgeçin</Button>
             <Button variant="primary" type="submit" disabled={!count}>
-              Analiz et
+              Yorumları inceleyin
             </Button>
           </div>
         </form>

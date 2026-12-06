@@ -85,7 +85,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
 
         <Section title="Özet">
           <div className="grid grid-cols-4 gap-3">
-            <Box label="Duygu skoru" value={`${analysis.overall_sentiment_score} / 100`} />
+            <Box label="Memnuniyet puanı" value={`${analysis.overall_sentiment_score} / 100`} />
             <Box label="Olumlu yorum oranı" value={`%${positiveShare}`} note={`${nf.format(dist.positive)} olumlu`} />
             <Box label="Olumsuz yorum" value={nf.format(dist.negative)} note={`${nf.format(dist.neutral)} nötr`} />
             <Box
@@ -131,7 +131,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
                     <span className="block h-full rounded-full bg-[#4f46e5]" style={{ width: `${((a.score ?? 0) / 10) * 100}%` }} />
                   </span>
                   <span className="text-right font-semibold">{a.score != null ? rf.format(a.score) : '—'}</span>
-                  <span className="text-right text-[11px] text-[#86868b]">{a.mentions} bahsedilme</span>
+                  <span className="text-right text-[11px] text-[#86868b]">{a.mentions} kez bahsedildi</span>
                 </div>
               ))}
             </div>
@@ -152,7 +152,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
         </Section>
 
         {actions.length > 0 && (
-          <Section title={`Aksiyon planı (${actions.filter((a) => a.done).length}/${actions.length} tamamlandı)`}>
+          <Section title={`Yapılacaklar (${actions.filter((a) => a.done).length}/${actions.length} tamamlandı)`}>
             <ul className="space-y-2">
               {actions.map((a) => (
                 <li key={a.id} className="flex gap-2.5">
@@ -160,7 +160,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
                     {a.done ? '✓' : ''}
                   </span>
                   <span>
-                    <b>{a.title}.</b> {a.text}
+                    <b>{a.title}</b> – {a.text}
                   </span>
                 </li>
               ))}
@@ -172,7 +172,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
           <Section title="Bölgedeki rakipler">
             <table className="w-full border-collapse text-[12px]">
               <thead>
-                <tr><Th>Sıra</Th><Th>İşletme</Th><Th right>Google puanı</Th><Th right>Değerlendirme</Th></tr>
+                <tr><Th>Sıra</Th><Th>İşletme</Th><Th right>Google puanı</Th><Th right>Değerlendirme sayısı</Th></tr>
               </thead>
               <tbody>
                 {ranking.map((b) => (
