@@ -29,6 +29,21 @@ Giriş yapılmamışken tanıtım sayfası açılır (özellikler, nasıl çalı
 
 > **Not:** Hesap sistemi henüz demo aşamasında: işletme girişi yönetici PIN'i ile yapılır (`1234`) ve elle eklenen yorumlar tarayıcıda saklanır. Google İşletme Profili bağlantısı (tüm Google yorumlarının otomatik gelmesi) yol haritasındadır.
 
+## Ekip
+
+Proje 6 kişilik bir ekiple, haftalık görevler hâlinde GitHub üzerinden yürütülüyor. Herkesin sabit bir alanı var ve her iş başka bir ekip üyesinin kontrolünden geçtikten sonra birleştiriliyor.
+
+| Kişi | Rol | Uğraştığı kısımlar |
+| --- | --- | --- |
+| [@Aykuutt](https://github.com/Aykuutt) | 🧭 **Proje yöneticisi** | Ürün yönü ve kararlar, haftalık görev dağılımı, kod incelemesi ve birleştirme, işletme paneli ve tanıtım sayfasının ana geliştirmesi |
+| Sude Çukurtaş · [@sudecukurtas](https://github.com/sudecukurtas) | 🔍 **Araştırma** | Google İşletme Profili API'si, rakip ve pazar araştırması, isim ve marka kontrolü; ayrıca arayüz metinlerinin düzenlenmesi |
+| Ece Aktürk · [@ece-naz](https://github.com/ece-naz) | 🧪 **Test** | Baştan sona kullanım testleri, hata bildirimleri, telefon ve koyu mod kontrolleri |
+| Nuri Enes Seyhan · [@seyhannurienes-afk](https://github.com/seyhannurienes-afk) | 🛠 **Backend** | Flask API, QR geri bildirim güvenliği (spam koruması), duygu analizi ve backend testleri |
+| Tuana Gürkan · [@tuanagurkan77](https://github.com/tuanagurkan77) | 🎨 **Arayüz** | Ekran tasarımı, arayüz metinleri, kullanılabilirlik ve mobil görünüm |
+| Dilara Başer · [@baserdilara94-ui](https://github.com/baserdilara94-ui) | 📋 **GitHub koordinatörü** | Otomatik kontroller (GitHub Actions), kurulum rehberi, PR ve issue düzeni, haftalık toplantı notları |
+
+Çalışma düzeni, kontrol zinciri ve haftalık görevler: [docs/CALISMA-REHBERI.md](docs/CALISMA-REHBERI.md) · [docs/haftalar/](docs/haftalar/) · Araştırma raporları: [docs/arastirma/](docs/arastirma/) · Test raporları: [docs/testler/](docs/testler/)
+
 ## Hızlı başlangıç
 
 Gereksinimler: **Node.js 18+** ve **Python 3.11+**
