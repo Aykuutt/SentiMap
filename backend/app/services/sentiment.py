@@ -8,7 +8,8 @@ Eski sürüm kelimeleri metin içinde alt-dize olarak arıyordu; bu yüzden
   * uzun kökleri ek almış halleriyle de eşleştirir (lezzetli -> lezzetliydi),
   * kısa kökleri (az, dar, geç, iyi...) yalnızca tam ya da bilinen eklerle eşleştirir,
   * "değil" / "not" gibi olumsuzlukları yakalayıp kutbu ters çevirir,
-  * "tavsiye etmiyorum" gibi kalıpları önce ifade olarak ele alır.
+  * "tavsiye etmiyorum" gibi kalıpları önce ifade olarak ele alır,
+  * açıkça olumlu/olumsuz emojilerin duygu kutbunu da skora yansıtır.
 """
 import re
 
@@ -43,6 +44,18 @@ SHORT_SUFFIXES = ('', 'di', 'dı', 'ydi', 'ydı', 'dir', 'dır', 'ce', 'ca', 'c�
 
 NEGATORS_AFTER = ('değil', 'degil')          # "iyi değil", "lezzetli değildi"
 NEGATORS_BEFORE = {'not', 'never', 'no', "isn't", "wasn't", "aren't", "weren't", "don't", "didn't"}
+
+# Açıkça olumlu / olumsuz duygu taşıyan emojiler (varyasyon seçici \ufe0f olmadan baz kod noktaları)
+POSITIVE_EMOJIS = {
+    '😍', '🥰', '🤩', '😋', '🤤', '😊', '😁', '😃', '😄', '🥳', '😘', '\u263a',
+    '🔥', '\u2764', '💖', '💕', '💗', '🧡', '💛', '💚', '💙', '💜',
+    '👍', '👏', '🙌', '👌', '💯', '⭐', '🌟', '✨', '🎉', '🏆',
+}
+
+NEGATIVE_EMOJIS = {
+    '😡', '😠', '🤬', '😤', '👎', '🤮', '🤢', '💩', '😞', '😔', '😢', '😭',
+    '😩', '😫', '😒', '🙄', '\u2639', '🙁', '😣', '😖', '💔',
+}
 
 _TOKEN_RE = re.compile(r"[a-zçğıöşüâîû']+")
 
@@ -120,13 +133,27 @@ def sentiment_terms(text):
     return terms
 
 
+def emoji_polarities(text):
+    """Metindeki duygu taşıyan emojilerin kutup listesini döner: [1, -1, ...]."""
+    if not text:
+        return []
+    polarities = []
+    for ch in text:
+        if ch in POSITIVE_EMOJIS:
+            polarities.append(1)
+        elif ch in NEGATIVE_EMOJIS:
+            polarities.append(-1)
+    return polarities
+
+
 def analyze_text(text):
     """
     0-100 arası skor ve 'positive' / 'neutral' / 'negative' etiketi döner.
     """
     terms = sentiment_terms(text)
-    pos = sum(1 for _, p in terms if p > 0)
-    neg = sum(1 for _, p in terms if p < 0)
+    emojis = emoji_polarities(text)
+    pos = sum(1 for _, p in terms if p > 0) + sum(1 for p in emojis if p > 0)
+    neg = sum(1 for _, p in terms if p < 0) + sum(1 for p in emojis if p < 0)
 
     total = pos + neg
     if total == 0:
@@ -200,7 +227,7 @@ def aspect_scores(texts):
             keys = aspects_in(clause)
             if not keys:
                 continue
-            polarity = sum(p for _, p in sentiment_terms(clause))
+            polarity = sum(p for _, p in sentiment_terms(clause)) + sum(emoji_polarities(clause))
             for key in keys:
                 stats[key]['mentions'] += 1
                 if polarity > 0:
