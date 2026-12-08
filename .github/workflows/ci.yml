@@ -1,4 +1,4 @@
-# SentiMap otomatik kontrol (CI) iş akışı
+# Mekanly otomatik kontrol (CI) iş akışı
 # Her pull request açıldığında/güncellendiğinde ve main dalına her birleşmede
 # backend testlerini ve frontend derlemesini paralel olarak çalıştırır.
 # Not: API anahtarı veya secret gerekmez; testler .env olmadan da geçer.

@@ -1,4 +1,4 @@
-# SentiMap — Ekip Çalışma Rehberi
+# Mekanly — Ekip Çalışma Rehberi
 
 Bu dosya ekibin nasıl çalıştığını anlatır. **İlk kez katılıyorsan baştan sona oku**, sonra [haftanın görev dosyasına](haftalar/) geç.
 

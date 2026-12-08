@@ -24,7 +24,7 @@ const useMediaQuery = (query) => {
 const WELCOME = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Merhaba, ben SentiMap gezi asistanı. Planınızı yazarak değiştirebilirsiniz: “daha ekonomik olsun”, “müze ekle” gibi.',
+  text: 'Merhaba, ben Mekanly gezi asistanı. Planınızı yazarak değiştirebilirsiniz: “daha ekonomik olsun”, “müze ekle” gibi.',
 };
 
 const load = () => {

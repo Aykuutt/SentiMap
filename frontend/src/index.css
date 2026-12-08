@@ -34,7 +34,7 @@
 }
 
 /* ==========================================================================
-   SentiMap UI — Apple HIG esinli tasarım dili (tüm uygulama)
+   Mekanly UI — Apple HIG esinli tasarım dili (tüm uygulama)
    .ui                     -> sistem görünümünü takip eder (açık / koyu)
    .ui[data-theme="dark"]  -> her zaman koyu / [data-theme="light"] -> her zaman açık
    ========================================================================== */
@@ -450,7 +450,7 @@
 }
 
 /* ==========================================================================
-   Marka: SentiMap çivit → mor gradyanı
+   Marka: Mekanly çivit → mor gradyanı
    ========================================================================== */
 .ui .brand-gradient {
   background: linear-gradient(135deg, var(--brand-a), var(--brand-b));

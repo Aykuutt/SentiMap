@@ -161,7 +161,7 @@ export const App = () => {
       </main>
 
       <footer className={`relative z-10 w-full border-t border-separator py-5 text-center ${isBusiness ? 'hidden lg:block' : ''}`}>
-        <p className="text-[12px] text-label-3">SentiMap · 2026</p>
+        <p className="text-[12px] text-label-3">Mekanly · 2026</p>
       </footer>
     </div>
   );

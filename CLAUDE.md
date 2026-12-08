@@ -1,4 +1,4 @@
-# SentiMap — yapay zekâ asistanları için proje kuralları
+# Mekanly — yapay zekâ asistanları için proje kuralları
 
 Bu dosyayı Claude Code ve benzeri asistanlar her oturumda okur. Ekipteki herkesin asistanı aynı kurallarla çalışsın diye buradadır. Ekip çalışma düzeni için: [docs/CALISMA-REHBERI.md](docs/CALISMA-REHBERI.md).
 

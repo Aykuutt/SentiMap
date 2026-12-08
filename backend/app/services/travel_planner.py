@@ -20,7 +20,7 @@ def build_prompt(prefs, message='', current_plan=None, history=None):
     city = prefs.get('city_name') or 'İstanbul'
     days = prefs.get('days_count') or 1
     lines = [
-        "Sen Türkiye'nin akıllı seyahat rehberi 'GezginAsistan'sın.",
+        "Sen Türkiye'nin akıllı seyahat rehberi Mekanly'nin gezi asistanısın.",
         f"Kullanıcı için {city} şehrinde {days} günlük, lojistik olarak sıralı bir gezi planı hazırla.",
         'Yalnızca gerçekten var olan mekanları öner ve koordinatları doğru ver. Emin olmadığın bilgiyi uydurma.',
         '',
@@ -123,7 +123,7 @@ def sample_plan(city, lat, lng):
         'city_name': city,
         'summary_text': f'{city} için örnek bir gezi akışı. Gerçek mekanlarla kişisel plan için Gemini API anahtarı gerekir.',
         'assistant_message': '',
-        'share_message': f'{city} gezi planım (GezginAsistan)',
+        'share_message': f'{city} gezi planım (Mekanly)',
         'route_options': [
             {
                 'option_id': 1, 'option_name': 'Klasik ve ikonik',

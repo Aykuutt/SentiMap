@@ -273,7 +273,7 @@ const BusinessPreview = () => (
 // mode: 'signup' (yeni işletme, "Hemen başlayın") | 'login' (mevcut kullanıcı, "Giriş yap")
 const CARD_TEXT = {
   signup: { title: 'İşletmenizi ekleyin', text: 'Ücretsiz başlayın, kredi kartı gerekmez.', switchText: 'Zaten kullanıyor musunuz?', switchLabel: 'Giriş yapın', switchHash: 'giris' },
-  login: { title: 'Tekrar hoş geldiniz', text: 'Panelinize girmek için işletmenizi seçin.', switchText: 'SentiMap’te yeni misiniz?', switchLabel: 'İşletmenizi ekleyin', switchHash: 'basla' },
+  login: { title: 'Tekrar hoş geldiniz', text: 'Panelinize girmek için işletmenizi seçin.', switchText: 'Mekanly’de yeni misiniz?', switchLabel: 'İşletmenizi ekleyin', switchHash: 'basla' },
 };
 
 export const AuthView = ({ onAuthSuccess, caps, initialRole = 'business', mode = 'login', onBack }) => {
@@ -297,7 +297,7 @@ export const AuthView = ({ onAuthSuccess, caps, initialRole = 'business', mode =
             <span className="text-label-2">Şehri keşfedin.</span>
           </h1>
           <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-label-2">
-            SentiMap, işletmelere müşteri yorumlarından ne yapmaları gerektiğini, gezginlere kişisel gezi rotası sunar.
+            Mekanly, işletmelere müşteri yorumlarından ne yapmaları gerektiğini, gezginlere kişisel gezi rotası sunar.
           </p>
         </div>
         <div className="hidden max-w-[30rem] md:block" aria-hidden="true">

@@ -39,7 +39,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = `SentiMap raporu - ${business.name}`; // PDF dosya adı olarak önerilir
+    document.title = `Mekanly raporu - ${business.name}`; // PDF dosya adı olarak önerilir
     const t = setTimeout(() => {
       window.print();
       document.title = prevTitle;
@@ -64,7 +64,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
         <header className="flex items-center justify-between border-b-2 border-[#4f46e5] pb-3">
           <span className="flex items-center gap-2">
             <LogoMark size={26} />
-            <span className="text-[16px] font-semibold">SentiMap</span>
+            <span className="text-[16px] font-semibold">Mekanly</span>
           </span>
           <span className="text-right text-[11px] text-[#6e6e73]">
             İşletme raporu
@@ -207,7 +207,7 @@ export const PrintReport = ({ business, analysis, actions, competitor, weekly, o
         )}
 
         <footer className="mt-8 border-t border-[#d2d2d7] pt-2 text-[10px] text-[#86868b]">
-          Bu rapor SentiMap tarafından müşteri yorumlarından otomatik olarak oluşturulmuştur. Puanlar yorum metinlerine dayalıdır ve yön göstermek içindir.
+          Bu rapor Mekanly tarafından müşteri yorumlarından otomatik olarak oluşturulmuştur. Puanlar yorum metinlerine dayalıdır ve yön göstermek içindir.
         </footer>
       </div>
     </div>,
