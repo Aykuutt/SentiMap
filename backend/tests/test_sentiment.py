@@ -40,6 +40,24 @@ class AnalyzeTextTests(unittest.TestCase):
     def test_empty(self):
         self.assertEqual(analyze_text(''), (50, 'neutral'))
 
+    def test_positive_emoji_only_reviews(self):
+        self.assertEqual(analyze_text('☕😍🔥🔥'), (100, 'positive'))
+        self.assertEqual(analyze_text('❤️👏'), (100, 'positive'))
+        self.assertEqual(self.label('👍🏽✨'), 'positive')
+
+    def test_negative_emoji_only_reviews(self):
+        self.assertEqual(analyze_text('😡👎'), (0, 'negative'))
+        self.assertEqual(self.label('🤮💔'), 'negative')
+        self.assertEqual(self.label('☹️'), 'negative')
+
+    def test_neutral_and_mixed_emojis(self):
+        self.assertEqual(analyze_text('☕🍰'), (50, 'neutral'))
+        self.assertEqual(analyze_text('😍😡'), (50, 'neutral'))
+
+    def test_text_combined_with_emojis(self):
+        self.assertEqual(self.label('Kahve ☕😍'), 'positive')
+        self.assertEqual(self.label('Servis 😡'), 'negative')
+
 
 class SentimentTermsTests(unittest.TestCase):
     def test_terms_are_stemmed_and_negated(self):
@@ -47,10 +65,18 @@ class SentimentTermsTests(unittest.TestCase):
         self.assertIn(('lezzetli', 1), terms)
         self.assertIn(('iyi değil', -1), terms)
 
+    def test_emojis_do_not_pollute_text_terms(self):
+        self.assertEqual(sentiment_terms('☕😍🔥🔥'), [])
+
 
 class AspectTests(unittest.TestCase):
     def test_clause_split_assigns_each_aspect_its_own_polarity(self):
         result = {a['key']: a for a in aspect_scores(['Kahve lezzetliydi ama garson kabaydı'])}
+        self.assertEqual((result['lezzet']['positive'], result['lezzet']['negative']), (1, 0))
+        self.assertEqual((result['servis']['positive'], result['servis']['negative']), (0, 1))
+
+    def test_aspect_uses_emoji_polarity(self):
+        result = {a['key']: a for a in aspect_scores(['Kahve 😍 ama servis 😡'])}
         self.assertEqual((result['lezzet']['positive'], result['lezzet']['negative']), (1, 0))
         self.assertEqual((result['servis']['positive'], result['servis']['negative']), (0, 1))
 
