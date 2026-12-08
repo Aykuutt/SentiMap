@@ -180,7 +180,7 @@ export const TripQuiz = ({ initial = DEFAULT_PREFS, onComplete, busy }) => {
                 </ul>
               )}
             </div>
-            <Section title="Popüler rotalar">
+            <Section title="Popüler şehirler">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {POPULAR_CITIES.map((c) => (
                   <CityCard key={c} name={c} selected={prefs.city_name === c} onClick={() => pickCity(c)} />
@@ -292,9 +292,9 @@ export const TripQuiz = ({ initial = DEFAULT_PREFS, onComplete, busy }) => {
       </div>
 
       <div className="flex items-center justify-between border-t border-separator px-5 py-4">
-        <Button variant="quiet" onClick={() => setStep(step - 1)} disabled={step === 0}>Geri</Button>
+        <Button variant="quiet" onClick={() => setStep(step - 1)} disabled={step === 0}>Geri dönün</Button>
         <Button variant="primary" onClick={next} disabled={!valid || busy}>
-          {step < STEPS.length - 1 ? 'Devam' : busy ? 'Plan hazırlanıyor…' : 'Planı oluştur'}
+          {step < STEPS.length - 1 ? 'Devam edin' : busy ? 'Plan hazırlanıyor…' : 'Planı oluşturun'}
         </Button>
       </div>
     </Card>

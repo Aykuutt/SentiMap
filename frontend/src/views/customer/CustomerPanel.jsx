@@ -5,8 +5,8 @@ import { TripPlanner } from './trip/TripPlanner';
 import { PlaceExplorer } from './PlaceExplorer';
 
 const SECTIONS = [
-  { value: 'trip', label: 'Gezi Planla', icon: Route, color: 'blue', subtitle: 'Tercihlerinize göre yapay zekâ destekli gezi rotası' },
-  { value: 'places', label: 'Mekan Keşfet', icon: MapPin, color: 'red', subtitle: 'Yakındaki mekanlar ve müşteri yorumlarının özeti' },
+  { value: 'trip', label: 'Gezi planlama', icon: Route, color: 'blue', subtitle: 'Tercihlerinize göre yapay zekâ destekli gezi rotası' },
+  { value: 'places', label: 'Mekân keşfi', icon: MapPin, color: 'red', subtitle: 'Yakındaki mekânlar ve müşteri yorumlarının özeti' },
 ];
 
 export const CustomerPanel = ({ currentUser, caps }) => {
@@ -20,7 +20,7 @@ export const CustomerPanel = ({ currentUser, caps }) => {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl gap-8 px-4 py-6 md:px-8 md:py-10">
-      <nav aria-label="Müşteri paneli" className="sticky top-20 hidden w-52 shrink-0 self-start lg:block">
+      <nav aria-label="Gezgin paneli" className="sticky top-20 hidden w-52 shrink-0 self-start lg:block">
         <ul className="space-y-0.5">
           {SECTIONS.map((item) => {
             const active = section === item.value;

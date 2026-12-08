@@ -72,7 +72,7 @@ export const AspectCard = ({ aspects }) => {
         icon={LayoutList}
         color="indigo"
         title="Konulara göre"
-        subtitle="Yorumlarda her konu için olumlu bahsedilme oranı (10 üzerinden)"
+        subtitle="Müşterilerin her konudan ne kadar memnun olduğu (10 üzerinden)"
       />
       <ul className="space-y-3.5 px-5 pb-2">
         {aspects.map((a) => {
@@ -82,7 +82,7 @@ export const AspectCard = ({ aspects }) => {
               <IconTile icon={style.icon} color={style.color} size={28} />
               <span className="min-w-0">
                 <span className="block text-[14px] font-medium text-label">{a.label}</span>
-                <span className="block text-[12px] text-label-3">{a.mentions} bahsedilme</span>
+                <span className="block text-[12px] text-label-3">{a.mentions} kez bahsedildi</span>
               </span>
               <span className="h-2 overflow-hidden rounded-full bg-viz-track" aria-hidden="true">
                 <span
@@ -135,7 +135,7 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
       <HeroCard a={HERO_COLORS[analysis.overall_sentiment_label]?.[0] || 'orange'} b={HERO_COLORS[analysis.overall_sentiment_label]?.[1] || 'yellow'} className="rise p-5 md:p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[13px] text-label-2">Duygu skoru</p>
+            <p className="text-[13px] text-label-2">Memnuniyet puanı</p>
             <div className="mt-1 flex items-baseline gap-1.5">
               <span className="hero-figure text-label">{analysis.overall_sentiment_score}</span>
               <span className="text-[17px] font-medium text-label-3">/ 100</span>
@@ -143,7 +143,7 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Badge tone={verdict.tone} icon={verdict.icon}>{verdict.text}</Badge>
               <span className="text-[13px] text-label-2">
-                {nf.format(dist.total)} yorumun %{positiveShare}’i olumlu
+                {nf.format(dist.total)} yorum · %{positiveShare} olumlu
               </span>
             </div>
           </div>
@@ -179,7 +179,7 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
           ].filter(Boolean).join(' + ')}
         />
         <StatTile icon={Frown} color="red" label="Olumsuz yorum" value={nf.format(dist.negative)} detail={dist.negative ? 'Yanıt bekleyebilir' : 'Şikâyet yok'} />
-        <StatTile icon={ListChecks} color="purple" label="Aksiyon planı" value={`${doneCount}/${actions.length}`} detail="tamamlanan öneri" />
+        <StatTile icon={ListChecks} color="purple" label="Yapılacaklar" value={`${doneCount}/${actions.length}`} detail="tamamlanan öneri" />
       </div>
 
       {analysis.aspects?.length > 0 && <AspectCard aspects={analysis.aspects} />}
@@ -209,11 +209,11 @@ export const OverviewSection = ({ business, analysis, actions, onNavigate }) => 
           <CardHeader
             icon={ListChecks}
             color="purple"
-            title="Sıradaki adımlar"
-            subtitle="Aksiyon planından açık öneriler"
+            title="Yapılacaklar"
+            subtitle="Henüz tamamlanmamış öneriler"
             accessory={
               <Button variant="plain" size="sm" onClick={() => onNavigate('actions')}>
-                Tümü <ArrowRight size={14} aria-hidden="true" />
+                Tümünü görün <ArrowRight size={14} aria-hidden="true" />
               </Button>
             }
           />
@@ -269,7 +269,7 @@ const ReplySheet = ({ review, businessName, onClose }) => {
         });
         setState({ loading: false, text: res.reply, source: res.source, error: '' });
       } catch (err) {
-        setState({ loading: false, text: '', source: null, error: api.errorMessage(err, 'Taslak oluşturulamadı.') });
+        setState({ loading: false, text: '', source: null, error: api.errorMessage(err, 'Yanıt taslağı hazırlanamadı. “Yeniden yazın”a basarak tekrar deneyin.') });
       }
     },
     [review, businessName]
@@ -289,13 +289,13 @@ const ReplySheet = ({ review, businessName, onClose }) => {
 
   return (
     <Sheet
-      title="Yanıt öner"
+      title="Yanıt taslağı"
       onClose={onClose}
       footer={
         <>
-          <Button variant="quiet" icon={RotateCw} onClick={() => generate(tone)} disabled={state.loading}>Yeniden yaz</Button>
+          <Button variant="quiet" icon={RotateCw} onClick={() => generate(tone)} disabled={state.loading}>Yeniden yazın</Button>
           <Button variant="primary" icon={copied ? Check : Copy} onClick={copy} disabled={!state.text || state.loading}>
-            {copied ? 'Kopyalandı' : 'Kopyala'}
+            {copied ? 'Kopyalandı' : 'Kopyalayın'}
           </Button>
         </>
       }
@@ -344,8 +344,8 @@ const ReplySheet = ({ review, businessName, onClose }) => {
         )}
         <p className="text-[12px] leading-relaxed text-label-3">
           {state.source === 'gemini'
-            ? 'Taslak Gemini tarafından bu yoruma özel yazıldı. Göndermeden önce okuyup düzenleyin.'
-            : 'Taslak, yorumun puanı ve şikâyet edilen konuya göre hazır kalıplardan oluşturuldu. Gemini anahtarı eklenince yoruma özel yazılır.'}{' '}
+            ? 'Taslak yapay zekâ ile bu yoruma özel hazırlandı. Göndermeden önce okuyup düzenleyin.'
+            : 'Taslak, yorumun puanına ve şikâyet edilen konuya göre hazırlandı. Göndermeden önce okuyup düzenleyin.'}{' '}
           SentiMap yanıtı hiçbir yere göndermez; kopyalayıp Google’da kendiniz paylaşırsınız.
         </p>
       </div>
@@ -379,7 +379,7 @@ export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }
           <h2 className="headline text-label">Yorumlar</h2>
           <SegmentedControl
             size="sm"
-            label="Yorumları duyguya göre filtrele"
+            label="Yorumları duyguya göre filtreleyin"
             value={filter}
             onChange={setFilter}
             options={[
@@ -419,7 +419,7 @@ export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }
                         onClick={() => setReplyTo(r)}
                         className="press mt-2 inline-flex items-center gap-1.5 rounded-full bg-control px-3 py-1 text-[13px] font-medium text-tint hover:bg-control-strong"
                       >
-                        <Reply size={14} aria-hidden="true" /> Yanıt öner
+                        <Reply size={14} aria-hidden="true" /> Yanıt önerin
                       </button>
                     </div>
                   </div>
@@ -469,9 +469,9 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
   if (business.source !== 'google') {
     return (
       <Card>
-        <EmptyState icon={Trophy} color="orange" title="Rakip analizi için Google kaydı gerekli">
-          Rakipler, işletmenizin Google Haritalar konumuna göre bulunur. Giriş ekranında işletmenizi haritadan
-          seçtiğinizde bu bölüm otomatik dolar.
+        <EmptyState icon={Trophy} color="orange" title="Rakipler için Google hesabı bağlantısı gerekiyor">
+          Rakipler, işletmenizin Google Haritalar konumuna göre bulunur. Giriş ekranında işletmenizi Google aramasıyla
+          seçtiğinizde bu bölüm kendiliğinden dolar.
         </EmptyState>
       </Card>
     );
@@ -500,10 +500,12 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
         <EmptyState
           icon={KeyRound}
           color="gray"
-          title="Rakip analizi şu an yapılamıyor"
-          action={onRetry && <Button variant="secondary" onClick={onRetry}>Tekrar dene</Button>}
+          title={competitor.status === 'error' ? 'Rakipler şu an yüklenemiyor' : 'Yakında rakip bulunamadı'}
+          action={onRetry && <Button variant="secondary" onClick={onRetry}>Tekrar deneyin</Button>}
         >
-          {competitor.message || 'Yakında karşılaştırılacak işletme bulunamadı.'}
+          {competitor.status === 'error'
+            ? 'Birkaç dakika sonra tekrar deneyin.'
+            : 'Çevrenizde karşılaştırılacak benzer bir işletme bulunamadı.'}
         </EmptyState>
       </Card>
     );
@@ -564,7 +566,7 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
             icon={Sparkles}
             color="purple"
             title="Bölge değerlendirmesi"
-            subtitle={competitor.source === 'gemini' ? 'Gemini tarafından yorumlardan çıkarıldı' : 'Puanlar ve yorumlardaki ifadelerden otomatik çıkarıldı'}
+            subtitle={competitor.source === 'gemini' ? 'Yapay zekâ ile yorumlardan çıkarıldı' : 'Puanlar ve yorumlardaki ifadelerden otomatik çıkarıldı'}
           />
           <p className="max-w-[72ch] whitespace-pre-wrap px-5 pb-5 text-[14px] leading-relaxed text-label">{competitor.summary}</p>
         </Card>
@@ -599,14 +601,14 @@ export const ActionsSection = ({ actions, source, onToggle }) => {
           aria-valuenow={share}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Aksiyon planı ilerlemesi"
+          aria-label="Yapılacaklar ilerlemesi"
         >
           <div className="h-full rounded-full bg-tint transition-[width] duration-300" style={{ width: `${share}%` }} />
         </div>
         <p className="mt-3 text-[12px] text-label-3">
           {source === 'gemini'
-            ? 'Öneriler Gemini tarafından yorumlarınıza göre üretildi.'
-            : 'Öneriler, yorumların genel tonuna göre hazır kurallarla üretildi. Gemini API anahtarı tanımlandığında yorumlarınıza özel öneriler gelir.'}
+            ? 'Öneriler yapay zekâ ile yorumlarınıza göre hazırlandı.'
+            : 'Öneriler yorumlarınıza göre hazırlandı.'}
         </p>
       </Card>
 
@@ -652,11 +654,11 @@ export const ActionsSection = ({ actions, source, onToggle }) => {
 };
 
 export const NAV_ITEMS = [
-  { value: 'overview', label: 'Genel Bakış' },
+  { value: 'overview', label: 'Genel bakış' },
   { value: 'reviews', label: 'Yorumlar' },
-  { value: 'feedback', label: 'QR Geri Bildirim' },
+  { value: 'feedback', label: 'QR geri bildirimi' },
   { value: 'competitors', label: 'Rakipler' },
-  { value: 'actions', label: 'Aksiyon Planı' },
+  { value: 'actions', label: 'Yapılacaklar' },
 ];
 
 export { ListChecks, MessageSquareText, Trophy };

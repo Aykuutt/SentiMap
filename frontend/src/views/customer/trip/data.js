@@ -137,7 +137,7 @@ export const findProvince = (name) => {
 
 export const BUDGETS = [
   { id: 'Ekonomik', title: 'Ekonomik', description: 'Ücretsiz aktiviteler, esnaf lokantaları' },
-  { id: 'Dengeli', title: 'Dengeli', description: 'Popüler mekanlar, makul harcama' },
+  { id: 'Dengeli', title: 'Dengeli', description: 'Popüler mekânlar, makul harcama' },
   { id: 'Konforlu', title: 'Konforlu', description: 'Şık restoranlar, özel deneyimler' },
 ];
 
@@ -147,13 +147,13 @@ export const TEMPOS = [
   { id: 'Yoğun', title: 'Yoğun', description: 'Günde 5+ durak, en verimli kullanım' },
 ];
 
-export const COMPANIONS = ['Yalnız', 'Partnerimle', 'Arkadaşlarla', 'Ailemle'];
+export const COMPANIONS = ['Yalnız', 'Sevgilimle', 'Arkadaşlarla', 'Ailemle'];
 
 export const TRANSIT_MODES = ['Toplu taşıma', 'Yürüyüş', 'Araç / taksi'];
 
 export const INTERESTS = ['Tarih', 'Doğa', 'Gastronomi', 'Sanat ve kültür', 'Alışveriş', 'Gece hayatı'];
 
-export const FOOD_CATEGORIES = ['Geleneksel Türk', 'Sokak lezzetleri', 'Deniz ürünleri', 'Kafe ve tatlı', 'Fine dining', 'Vejetaryen / vegan'];
+export const FOOD_CATEGORIES = ['Geleneksel Türk', 'Sokak lezzetleri', 'Deniz ürünleri', 'Kafe ve tatlı', 'Lüks restoran', 'Vejetaryen / vegan'];
 
 export const QUICK_PROMPTS = [
   'Daha ekonomik yap',

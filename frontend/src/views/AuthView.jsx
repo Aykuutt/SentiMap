@@ -8,12 +8,12 @@ const DEMO_PIN = '1234';
 
 const FEATURES = {
   customer: [
-    { icon: Route, color: 'blue', title: 'Gezi planla', text: 'Tercihlerinize göre üç alternatif rota ve asistanla düzenleme.' },
-    { icon: MapPin, color: 'red', title: 'Mekan keşfet', text: 'Yakındaki mekanların müşteri yorumlarını tek bakışta görün.' },
+    { icon: Route, color: 'blue', title: 'Gezi planlama', text: 'Tercihlerinize göre üç alternatif rota ve asistanla düzenleme.' },
+    { icon: MapPin, color: 'red', title: 'Mekân keşfi', text: 'Yakındaki mekânların müşteri yorumlarını tek bakışta görün.' },
   ],
   business: [
     { icon: MessageSquareText, color: 'green', title: 'Yorum analizi', text: 'Müşterilerin neyi sevip neden şikâyet ettiğini görün.' },
-    { icon: BarChart3, color: 'purple', title: 'Aksiyon planı', text: 'Yorumlardan çıkan önerileri adım adım takip edin.' },
+    { icon: BarChart3, color: 'purple', title: 'Yapılacaklar', text: 'Yorumlardan çıkan önerileri adım adım takip edin.' },
   ],
 };
 
@@ -30,7 +30,7 @@ const CustomerForm = ({ onAuthSuccess }) => {
     <form onSubmit={submit} className="space-y-4">
       <TextField id="customer-name" label="Adınız" placeholder="Örn. Dilara" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" required />
       <TextField id="customer-email" label="E-posta (isteğe bağlı)" type="email" placeholder="ornek@eposta.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-      <Button variant="primary" type="submit" className="w-full" disabled={!name.trim()}>Devam et</Button>
+      <Button variant="primary" type="submit" className="w-full" disabled={!name.trim()}>Devam edin</Button>
       <p className="text-center text-[12px] leading-relaxed text-label-3">Demo sürüm: şifre gerekmez, bilgileriniz yalnızca bu cihazda saklanır.</p>
     </form>
   );
@@ -59,7 +59,7 @@ const BusinessForm = ({ onAuthSuccess, caps }) => {
       setResults(await api.searchPlaces(`${query} ${city}`.trim()));
     } catch (err) {
       setResults([]);
-      setSearchError(api.errorMessage(err, 'Google araması yapılamadı.'));
+      setSearchError(api.errorMessage(err, 'Google’da arama yapılamadı. Bağlantınızı kontrol edip tekrar deneyin ya da işletmenizi elle ekleyin.'));
     } finally {
       setSearching(false);
     }
@@ -124,7 +124,7 @@ const BusinessForm = ({ onAuthSuccess, caps }) => {
             {pinError || 'Demo PIN: 1234'}
           </span>
         </label>
-        <Button variant="primary" type="submit" className="w-full" disabled={pin.length !== 4}>Panele gir</Button>
+        <Button variant="primary" type="submit" className="w-full" disabled={pin.length !== 4}>Panele girin</Button>
       </form>
     );
   }
@@ -136,7 +136,7 @@ const BusinessForm = ({ onAuthSuccess, caps }) => {
         <TextField id="biz-city" label="Şehir veya semt" placeholder="Örn. Kadıköy, İstanbul" value={city} onChange={(e) => setCity(e.target.value)} />
         {canSearch ? (
           <Button variant="primary" type="submit" icon={Search} className="w-full" disabled={!query.trim() || searching}>
-            {searching ? 'Aranıyor…' : 'Google’da ara'}
+            {searching ? 'Aranıyor…' : 'Google’da arayın'}
           </Button>
         ) : (
           <>
@@ -145,9 +145,9 @@ const BusinessForm = ({ onAuthSuccess, caps }) => {
                 <OptionCard key={c} selected={manualCategory === c} onClick={() => setManualCategory(c)} title={c} />
               ))}
             </div>
-            <Button variant="primary" className="w-full" disabled={!query.trim()} onClick={continueManually}>Devam et</Button>
+            <Button variant="primary" className="w-full" disabled={!query.trim()} onClick={continueManually}>Devam edin</Button>
             <p className="text-center text-[12px] leading-relaxed text-label-3">
-              Google Places anahtarı tanımlı olmadığı için işletme elle eklenir; yorumları panelde yapıştırabilirsiniz.
+              Google araması şu an kullanılamıyor; işletmenizi elle ekleyebilirsiniz.
             </p>
           </>
         )}
@@ -184,7 +184,7 @@ const BusinessForm = ({ onAuthSuccess, caps }) => {
             </ul>
           ) : (
             <p className={cx('text-center text-[14px]', searchError ? 'text-negative' : 'text-label-2')}>
-              {searchError || 'Sonuç bulunamadı.'}
+              {searchError || 'Bu adla işletme bulunamadı. Adı farklı yazmayı deneyin ya da elle devam edin.'}
             </p>
           )}
           <button type="button" onClick={continueManually} className="w-full text-center text-[14px] font-medium text-tint">
@@ -240,7 +240,7 @@ const TripPreview = () => (
 const BusinessPreview = () => (
   <div className="relative h-[21.5rem]">
     <PreviewCard className="float-a absolute left-0 top-0 w-[17.5rem]">
-      <p className="text-[12px] text-label-2">Duygu skoru</p>
+      <p className="text-[12px] text-label-2">Memnuniyet puanı</p>
       <p className="mt-0.5 flex items-baseline gap-1">
         <span className="text-[40px] font-bold leading-none tracking-[-0.03em] text-label">82</span>
         <span className="text-[14px] text-label-3">/ 100</span>
@@ -297,7 +297,7 @@ export const AuthView = ({ onAuthSuccess, caps, initialRole = 'business', mode =
             <span className="text-label-2">Şehri keşfedin.</span>
           </h1>
           <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-label-2">
-            SentiMap, işletmelere müşteri yorumlarından içgörü, gezginlere kişisel gezi rotası sunar.
+            SentiMap, işletmelere müşteri yorumlarından ne yapmaları gerektiğini, gezginlere kişisel gezi rotası sunar.
           </p>
         </div>
         <div className="hidden max-w-[30rem] md:block" aria-hidden="true">
@@ -352,12 +352,12 @@ export const AuthView = ({ onAuthSuccess, caps, initialRole = 'business', mode =
               }
             }}
           >
-            {demoBusy ? 'Hazırlanıyor…' : role === 'business' ? 'Demo işletmeyle dene' : 'Demo gezi planıyla dene'}
+            {demoBusy ? 'Hazırlanıyor…' : role === 'business' ? 'Örnek işletmeyle deneyin' : 'Örnek gezi planıyla deneyin'}
           </Button>
           <p className="mt-2 text-[12px] text-label-3">
             {role === 'business'
-              ? 'Yorumları, QR geri bildirimleri ve aksiyon planıyla dolu örnek bir kafe açılır.'
-              : 'İstanbul’un gerçek mekanlarıyla hazırlanmış 3 rotalı örnek bir plan açılır.'}
+              ? 'Yorumları, QR geri bildirimleri ve yapılacaklar listesiyle dolu örnek bir kafe açılır.'
+              : 'İstanbul’un gerçek mekânlarıyla hazırlanmış 3 rotalı örnek bir plan açılır.'}
           </p>
         </div>
         {onBack && (

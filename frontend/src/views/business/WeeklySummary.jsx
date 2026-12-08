@@ -79,8 +79,8 @@ const Delta = ({ value, goodWhenUp = true, format = (v) => v }) => {
   return (
     <span className={cx('inline-flex items-center gap-1 text-[12px] font-medium', good ? 'text-positive' : 'text-negative')}>
       <Icon size={13} aria-hidden="true" />
-      {up ? '+' : '−'}
-      {format(Math.abs(value))} geçen haftaya göre
+      geçen haftaya göre {up ? '+' : '−'}
+      {format(Math.abs(value))}
     </span>
   );
 };
@@ -105,7 +105,7 @@ export const WeeklySummary = ({ weekly, onNavigate, onReport }) => {
   } else if (week.negative) {
     insight = `Bu hafta ${week.negative} olumsuz yorum geldi${weekly.complaint ? `; en sık şikâyet: “${weekly.complaint}”` : ''}. Yanıtlanmayan şikâyetler puanınızı düşürebilir.`;
   } else {
-    insight = 'Bu hafta hiç olumsuz yorum gelmedi. Böyle devam!';
+    insight = 'Bu hafta hiç olumsuz yorum gelmedi. Böyle devam edin!';
   }
 
   return (
@@ -117,7 +117,7 @@ export const WeeklySummary = ({ weekly, onNavigate, onReport }) => {
         subtitle={weekly.hasDates ? weekRange(weekly) : 'Haftalık özet'}
         accessory={
           <Button variant="secondary" size="sm" icon={FileText} onClick={onReport} title="Raporu PDF olarak kaydedin">
-            PDF rapor
+            Raporu indirin
           </Button>
         }
       />
@@ -136,7 +136,7 @@ export const WeeklySummary = ({ weekly, onNavigate, onReport }) => {
           <Metric label="Olumsuz yorum" value={week.negative}>
             <Delta value={week.negative - prev.negative} goodWhenUp={false} />
           </Metric>
-          <Metric label="Olumlu oran" value={share != null ? `%${share}` : '—'}>
+          <Metric label="Olumlu yorum oranı" value={share != null ? `%${share}` : '—'}>
             <span className="text-[12px] text-label-3">bu haftanın yorumları</span>
           </Metric>
         </div>
@@ -145,12 +145,12 @@ export const WeeklySummary = ({ weekly, onNavigate, onReport }) => {
         <p className="flex-1 text-[14px] leading-relaxed text-label">{insight}</p>
         {weekly.hasDates && week.negative > 0 && (
           <Button variant="primary" size="sm" icon={MessageSquareWarning} onClick={() => onNavigate('reviews', 'negative')}>
-            Olumsuzları gör
+            Olumsuz yorumları görün
           </Button>
         )}
         {(!weekly.hasDates || !week.count) && (
           <Button variant="secondary" size="sm" icon={QrCode} onClick={() => onNavigate('feedback')}>
-            QR kodunu aç
+            QR kodunuzu açın
           </Button>
         )}
       </div>

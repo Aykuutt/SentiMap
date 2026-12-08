@@ -59,7 +59,7 @@ export const FeedbackPage = ({ code }) => {
       await api.submitFeedback(code, { rating, text, author_name: name, website: trap });
       setStatus('done');
     } catch (err) {
-      setError(api.errorMessage(err, 'Gönderilemedi, lütfen tekrar deneyin.'));
+      setError(api.errorMessage(err, 'Yorumunuz gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'));
       setStatus('form');
     }
   };
@@ -82,7 +82,7 @@ export const FeedbackPage = ({ code }) => {
             <IconTile icon={Check} color="green" size={56} className="mx-auto" />
             <h1 className="title-2 mt-4 text-label">Teşekkürler!</h1>
             <p className="mx-auto mt-2 max-w-[32ch] text-[15px] leading-relaxed text-label-2">
-              Görüşünüz {page.info.name} ekibine iletildi. Deneyiminizi iyileştirmek için kullanılacak.
+              Yorumunuz {page.info.name} ekibine iletildi. Deneyiminizi iyileştirmek için kullanılacak.
             </p>
           </div>
         ) : (
@@ -122,7 +122,7 @@ export const FeedbackPage = ({ code }) => {
             {error && <p className="text-center text-[14px] text-negative">{error}</p>}
 
             <Button variant="primary" type="submit" className="h-12 w-full text-[16px]" disabled={!rating || status === 'sending'}>
-              {status === 'sending' ? 'Gönderiliyor…' : 'Gönder'}
+              {status === 'sending' ? 'Gönderiliyor…' : 'Gönderin'}
             </Button>
             <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-label-3">
               <Lock size={12} aria-hidden="true" /> Yorumunuz yalnızca işletmeyle paylaşılır, herkese açık yayınlanmaz.

@@ -19,7 +19,7 @@ const shareText = (plan, option) =>
     '',
     ...option.itinerary.map((s) => `${s.step}. ${s.name}${s.best_time ? ` (${s.best_time})` : ''}`),
     '',
-    'GezginAsistan ile hazırlandı',
+    'SentiMap ile hazırlandı',
   ].join('\n');
 
 const AddStopSheet = ({ onClose, onAdd }) => {
@@ -27,12 +27,12 @@ const AddStopSheet = ({ onClose, onAdd }) => {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
     <Sheet
-      title="Durak ekle"
+      title="Durak ekleyin"
       onClose={onClose}
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>Vazgeç</Button>
-          <Button variant="primary" disabled={!form.name.trim()} onClick={() => onAdd(form)}>Ekle</Button>
+          <Button variant="quiet" onClick={onClose}>Vazgeçin</Button>
+          <Button variant="primary" disabled={!form.name.trim()} onClick={() => onAdd(form)}>Ekleyin</Button>
         </>
       }
     >
@@ -114,8 +114,8 @@ export const TripItinerary = ({ plan, preferences, selectedRouteId, onSelectRout
         <div className="flex items-start gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--ui-tint)_9%,transparent)] px-4 py-3 text-[13px] leading-relaxed text-label">
           <Info size={16} className="mt-0.5 shrink-0 text-tint" aria-hidden="true" />
           <span>
-            <strong className="font-semibold">Demo planı.</strong> İstanbul’un gerçek mekanlarıyla hazırlanmış örnek bir rota.
-            Kendi planınız için “Tercihleri düzenle”ye dokunun. Ziyaret saatlerini ve ücretleri gitmeden önce kontrol edin.
+            <strong className="font-semibold">Örnek plan.</strong> İstanbul’un gerçek mekânlarıyla hazırlanmış bir rota.
+            Kendi planınız için “Tercihleri düzenleyin”e dokunun. Ziyaret saatlerini ve ücretleri gitmeden önce kontrol edin.
           </span>
         </div>
       )}
@@ -124,8 +124,7 @@ export const TripItinerary = ({ plan, preferences, selectedRouteId, onSelectRout
         <div className="flex items-start gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--ui-orange)_10%,transparent)] px-4 py-3 text-[13px] leading-relaxed text-label">
           <Info size={16} className="mt-0.5 shrink-0 text-caution" aria-hidden="true" />
           <span>
-            <strong className="font-semibold">Örnek plan.</strong> Mekan adları temsilidir. Gerçek mekanlarla kişisel rota için
-            .env dosyasına <code className="rounded bg-control px-1">GEMINI_API_KEY</code> eklenmelidir.
+            <strong className="font-semibold">Örnek plan.</strong> Mekân adları temsilîdir; kişisel rota şu an hazırlanamıyor.
           </span>
         </div>
       )}
@@ -225,7 +224,7 @@ export const TripItinerary = ({ plan, preferences, selectedRouteId, onSelectRout
                         {s.alternative_restaurants?.length > 0 && (
                           <div>
                             <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-label">
-                              <Utensils size={14} aria-hidden="true" /> Yakında yemek
+                              <Utensils size={14} aria-hidden="true" /> Yakındaki yemek yerleri
                             </p>
                             <ul className="flex flex-wrap gap-1.5">
                               {s.alternative_restaurants.map((r) => (
@@ -250,15 +249,15 @@ export const TripItinerary = ({ plan, preferences, selectedRouteId, onSelectRout
         </ol>
 
         <div className="flex flex-wrap gap-2 border-t border-separator px-5 py-4">
-          <Button variant="secondary" size="sm" icon={Plus} onClick={() => setAdding(true)}>Durak ekle</Button>
-          <Button variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Kopyalandı' : 'Metni kopyala'}</Button>
+          <Button variant="secondary" size="sm" icon={Plus} onClick={() => setAdding(true)}>Durak ekleyin</Button>
+          <Button variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={copy}>{copied ? 'Kopyalandı' : 'Planı kopyalayın'}</Button>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(text)}`}
             target="_blank"
             rel="noreferrer"
             className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-control px-3 text-[13px] font-medium text-tint hover:bg-control-strong"
           >
-            <Share2 size={15} aria-hidden="true" /> WhatsApp’ta paylaş
+            <Share2 size={15} aria-hidden="true" /> WhatsApp’ta paylaşın
           </a>
         </div>
       </Card>
@@ -274,7 +273,7 @@ export const TripItinerary = ({ plan, preferences, selectedRouteId, onSelectRout
               setUndo(null);
             }}
           >
-            Geri al
+            Geri alın
           </button>
         </div>
       )}

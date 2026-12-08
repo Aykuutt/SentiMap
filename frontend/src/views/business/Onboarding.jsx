@@ -9,8 +9,8 @@ const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFra
 const STEP_TITLES = ['Hoş geldiniz', 'Yorumlarınızı nereden alalım?', 'Hazırsınız'];
 
 const NEXT = [
-  { icon: CalendarDays, color: 'indigo', title: 'Haftalık özet', text: 'Genel Bakış’ın en üstünde, her hafta neyin değiştiğini gösterir.' },
-  { icon: MessageSquareReply, color: 'green', title: 'Yanıt asistanı', text: 'Yorumlar bölümünde her yorumun yanında “Yanıt öner” düğmesi var.' },
+  { icon: CalendarDays, color: 'indigo', title: 'Haftalık özet', text: 'Genel bakış bölümünün en üstünde, her hafta neyin değiştiğini gösterir.' },
+  { icon: MessageSquareReply, color: 'green', title: 'Yanıt asistanı', text: 'Yorumlar bölümünde her yorumun yanında “Yanıt önerin” düğmesi var.' },
   { icon: Trophy, color: 'yellow', title: 'Rakipler', text: 'Bölgenizdeki benzer işletmelerle sıralamanız.' },
   { icon: FileText, color: 'purple', title: 'PDF rapor', text: 'Analizinizi tek tıkla PDF olarak kaydedip paylaşın.' },
 ];
@@ -33,15 +33,15 @@ export const Onboarding = ({ business, onFinish, onSkip }) => {
       </div>
       <div className="flex gap-2">
         {step === 0 ? (
-          <Button variant="quiet" onClick={onSkip}>Atla</Button>
+          <Button variant="quiet" onClick={onSkip}>Atlayın</Button>
         ) : (
-          <Button variant="quiet" onClick={() => setStep((s) => s - 1)}>Geri</Button>
+          <Button variant="quiet" onClick={() => setStep((s) => s - 1)}>Geri dönün</Button>
         )}
         {step < 2 ? (
-          <Button variant="primary" onClick={() => setStep((s) => s + 1)}>Devam</Button>
+          <Button variant="primary" onClick={() => setStep((s) => s + 1)}>Devam edin</Button>
         ) : (
           <Button variant="primary" icon={choice === 'qr' ? QrCode : ClipboardPaste} onClick={() => onFinish(choice)}>
-            {choice === 'qr' ? 'QR kodumu oluştur' : 'Yorumları ekle'}
+            {choice === 'qr' ? 'QR kodumu oluşturun' : 'Yorumları ekleyin'}
           </Button>
         )}
       </div>
@@ -78,7 +78,7 @@ export const Onboarding = ({ business, onFinish, onSkip }) => {
           </p>
           <ul className="space-y-3">
             {[
-              [ChartNoAxesColumn, 'indigo', 'Yorumlarınızdan duygu skoru ve konu puanları çıkaracağız.'],
+              [ChartNoAxesColumn, 'indigo', 'Yorumlarınızdan memnuniyet puanınızı ve konu puanlarınızı çıkaracağız.'],
               [MessageSquareReply, 'green', 'Her yoruma yanıt taslağı hazırlayacağız.'],
               [QrCode, 'teal', 'Masalarınız için QR geri bildirim kodu oluşturacağız.'],
             ].map(([Icon, color, text]) => (
@@ -98,21 +98,21 @@ export const Onboarding = ({ business, onFinish, onSkip }) => {
             selected={choice === 'paste'}
             onClick={() => setChoice('paste')}
             icon={ClipboardPaste}
-            title="Mevcut yorumları yapıştır"
+            title="Mevcut yorumları yapıştırın"
             description="Google Haritalar, Yemeksepeti ya da başka bir yerden kopyaladığınız yorumları ekleyin."
           />
           <OptionCard
             selected={choice === 'qr'}
             onClick={() => setChoice('qr')}
             icon={QrCode}
-            title="QR kodla topla"
+            title="QR kodla toplayın"
             description="Masalara koyacağınız kodla müşterileriniz uygulama indirmeden doğrudan size yorum bırakır."
           />
           <div className="flex w-full items-start gap-3 rounded-[14px] border border-dashed border-separator p-3.5 opacity-70" aria-disabled="true">
             <Store size={18} className="mt-0.5 shrink-0 text-label-2" aria-hidden="true" />
             <span>
               <span className="flex items-center gap-2 text-[15px] font-medium text-label">
-                Google İşletme Profili <Badge tone="tint">Yakında</Badge>
+                Google hesabı bağlantısı <Badge tone="tint">Yakında</Badge>
               </span>
               <span className="mt-0.5 block text-[13px] leading-snug text-label-2">Tüm Google yorumlarınız kendiliğinden gelecek.</span>
             </span>

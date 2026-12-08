@@ -18,7 +18,8 @@ import { PrintReport } from './business/Report';
 const NAV_ICONS = { overview: LayoutGrid, reviews: MessageSquareText, feedback: QrCode, competitors: Trophy, actions: ListChecks };
 const NAV_COLORS = { overview: 'blue', reviews: 'green', feedback: 'teal', competitors: 'orange', actions: 'purple' };
 // Mobil alt sekme çubuğu için kısa etiketler
-const TAB_LABELS = { overview: 'Genel', reviews: 'Yorumlar', feedback: 'QR', competitors: 'Rakipler', actions: 'Plan' };
+// QR geri bildirimi telefonda sığmadığı için kısaltıldı
+const TAB_LABELS = { overview: 'Genel bakış', reviews: 'Yorumlar', feedback: 'QR', competitors: 'Rakipler', actions: 'Yapılacaklar' };
 const onboardedKey = (bizKey) => `sentimap_onboarded::${bizKey}`;
 
 // İşletme monogramı: baş harf, kategoriye göre renkli kutu
@@ -102,7 +103,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
 
     (async () => {
       try {
-        if (!caps?.places) throw new Error('Google Places anahtarı tanımlı değil. Yorumları elle ekleyebilirsiniz.');
+        if (!caps?.places) throw new Error('Google’dan bilgi alınamıyor. Yorumlarınızı elle ekleyerek devam edebilirsiniz.');
         const place = await api.placeDetails(placeId);
         if (cancelled) return;
         setBusiness({
@@ -126,7 +127,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
         if (!cancelled) setStatus('ready');
       } catch (err) {
         if (cancelled) return;
-        setError(api.errorMessage(err, err.message || 'Veriler yüklenemedi.'));
+        setError(api.errorMessage(err, err.message || 'İşletme bilgileri yüklenemedi. “Tekrar deneyin”e basın ya da yorumları elle ekleyin.'));
         setStatus('error');
       }
     })();
@@ -144,7 +145,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
       const d = await api.analyzeCompetitors(placeId, business.name, business.rating ?? 0, business.lat, business.lng, business.category);
       setCompetitor({ status: 'ready', ranking: d.ranking, summary: d.regional_summary, source: d.source });
     } catch (err) {
-      setCompetitor({ status: 'error', message: api.errorMessage(err, 'Rakip servisine ulaşılamadı.') });
+      setCompetitor({ status: 'error', message: api.errorMessage(err, 'Rakip bilgileri şu an alınamadı. Birkaç dakika sonra tekrar deneyin.') });
     }
   }, [business, placeId]);
 
@@ -163,7 +164,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
         else if (entries.length) await runAnalysis([], business.name, business.category);
         if (base || entries.length) setStatus('ready');
       } catch (err) {
-        setQrState({ status: 'error', error: api.errorMessage(err, 'Geri bildirimler alınamadı.') });
+        setQrState({ status: 'error', error: api.errorMessage(err, 'QR geri bildirimleri yüklenemedi. “Yenileyin”e basarak tekrar deneyin.') });
       }
     },
     [runAnalysis, business.name, business.category]
@@ -186,7 +187,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
       localStorage.setItem(feedbackKey(bizKey), JSON.stringify(creds));
       setQrPage(creds);
     } catch (err) {
-      setQrState({ status: 'error', error: api.errorMessage(err, 'QR kodu oluşturulamadı.') });
+      setQrState({ status: 'error', error: api.errorMessage(err, 'QR kodu oluşturulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.') });
     }
   };
 
@@ -228,7 +229,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
       runAnalysis(reviews, name, category)
         .then(() => setStatus('ready'))
         .catch((err) => {
-          setError(err.message || 'Analiz yapılamadı.');
+          setError(err.message || 'Yorumlar incelenemedi. Tekrar deneyin; sorun sürerse yorumları kısaltın.');
           setStatus('error');
         });
     },
@@ -243,7 +244,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
         await runAnalysis(manualReviews, fallbackName, business.category);
         setStatus('ready');
       } catch (err) {
-        setError(err.message || 'Analiz yapılamadı.');
+        setError(err.message || 'Yorumlar incelenemedi. Tekrar deneyin; sorun sürerse yorumları kısaltın.');
         setStatus('error');
       }
     })();
@@ -342,7 +343,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
             className="press flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-[14px] text-label hover:bg-control"
           >
             <IconTile icon={ArrowLeftRight} color="gray" size={26} />
-            Başka işletme seç
+            Başka işletme seçin
           </button>
         </div>
       </nav>
@@ -380,17 +381,17 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
           <div className="flex shrink-0 flex-wrap gap-2">
             {status === 'ready' && analysis && (
               <Button variant="secondary" icon={FileText} onClick={() => setPrinting(true)} title="Raporu PDF olarak kaydedin">
-                PDF rapor
+                Raporu indirin
               </Button>
             )}
             {isManual && status !== 'needs-reviews' && (
               <Button variant="secondary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>
-                Yorumları düzenle
+                Yorumları düzenleyin
               </Button>
             )}
             {!isManual && (
               <Button variant="secondary" icon={RotateCw} onClick={reload} disabled={status === 'loading'}>
-                Yenile
+                Yenileyin
               </Button>
             )}
           </div>
@@ -420,11 +421,11 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
             <EmptyState
               icon={CloudOff}
               color="gray"
-              title="Veriler yüklenemedi"
+              title="İşletme bilgileri yüklenemedi"
               action={
                 <div className="flex flex-wrap justify-center gap-2">
-                  <Button variant="primary" icon={RotateCw} onClick={reload}>Tekrar dene</Button>
-                  <Button variant="secondary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>Yorumları elle ekle</Button>
+                  <Button variant="primary" icon={RotateCw} onClick={reload}>Tekrar deneyin</Button>
+                  <Button variant="secondary" icon={MessageSquarePlus} onClick={() => setSheetOpen(true)}>Yorumları ekleyin</Button>
                 </div>
               }
             >
@@ -459,7 +460,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
         )}
 
         <div className="mt-8 lg:hidden">
-          <Button variant="quiet" icon={ArrowLeftRight} onClick={onLogout}>Başka işletme seç</Button>
+          <Button variant="quiet" icon={ArrowLeftRight} onClick={onLogout}>Başka işletme seçin</Button>
         </div>
       </div>
 
@@ -516,21 +517,21 @@ const NeedsReviews = ({ isGoogle, onPaste, onQr }) => (
       <h2 className="title-2 text-label">İlk analiziniz için yorum gerekiyor</h2>
       <p className="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-label-2">
         {isGoogle
-          ? 'Google puanınız ve rakipleriniz hazır. Yorum metinlerini analiz edebilmemiz için aşağıdaki yollardan birini seçin.'
+          ? 'Google puanınız ve rakipleriniz hazır. Yorum metinlerini inceleyebilmemiz için aşağıdaki yollardan birini seçin.'
           : 'Müşteri yorumlarınızı ekleyin ya da QR kodla toplamaya başlayın; analiz hemen hazırlanır.'}
       </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <button type="button" onClick={onPaste} className="press flex flex-col items-start gap-3 rounded-[16px] border border-separator bg-surface p-4 text-left hover:bg-surface-2">
           <IconTile icon={ClipboardPaste} color="green" size={34} />
           <span>
-            <span className="block text-[15px] font-semibold text-label">Yorumları yapıştır</span>
+            <span className="block text-[15px] font-semibold text-label">Yorumları ekleyin</span>
             <span className="mt-0.5 block text-[13px] leading-snug text-label-2">Google Haritalar ya da başka bir yerden kopyaladıklarınız.</span>
           </span>
         </button>
         <button type="button" onClick={onQr} className="press flex flex-col items-start gap-3 rounded-[16px] border border-separator bg-surface p-4 text-left hover:bg-surface-2">
           <IconTile icon={QrCode} color="teal" size={34} />
           <span>
-            <span className="block text-[15px] font-semibold text-label">QR kodla topla</span>
+            <span className="block text-[15px] font-semibold text-label">QR kodla toplayın</span>
             <span className="mt-0.5 block text-[13px] leading-snug text-label-2">Müşterileriniz masadan doğrudan size yazsın.</span>
           </span>
         </button>
@@ -538,7 +539,7 @@ const NeedsReviews = ({ isGoogle, onPaste, onQr }) => (
           <IconTile icon={Store} color="indigo" size={34} />
           <span>
             <span className="flex items-center gap-2 text-[15px] font-semibold text-label">
-              Google’a bağlan <Badge tone="tint">Yakında</Badge>
+              Google hesabınızı bağlayın <Badge tone="tint">Yakında</Badge>
             </span>
             <span className="mt-0.5 block text-[13px] leading-snug text-label-2">Tüm Google yorumlarınız kendiliğinden gelecek.</span>
           </span>
@@ -550,7 +551,7 @@ const NeedsReviews = ({ isGoogle, onPaste, onQr }) => (
     <div className="relative" aria-hidden="true">
       <div className="pointer-events-none space-y-4 opacity-55 [mask-image:linear-gradient(to_bottom,#000_35%,transparent)] select-none">
         <Card className="p-5 md:p-6">
-          <p className="text-[13px] text-label-2">Duygu skoru</p>
+          <p className="text-[13px] text-label-2">Memnuniyet puanı</p>
           <p className="hero-figure mt-1 text-label-3">—</p>
           <div className="mt-4 flex h-3 overflow-hidden rounded-full">
             <span className="w-[62%] bg-[var(--viz-pos)] opacity-50" />
@@ -559,7 +560,7 @@ const NeedsReviews = ({ isGoogle, onPaste, onQr }) => (
           </div>
         </Card>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {['Google puanı', 'İncelenen yorum', 'Olumsuz yorum', 'Aksiyon planı'].map((l) => (
+          {['Google puanı', 'İncelenen yorum', 'Olumsuz yorum', 'Yapılacaklar'].map((l) => (
             <Card key={l} className="px-5 py-4">
               <p className="text-[13px] text-label-2">{l}</p>
               <Skeleton className="mt-2 h-7 w-14 animate-none" />
@@ -568,7 +569,7 @@ const NeedsReviews = ({ isGoogle, onPaste, onQr }) => (
         </div>
       </div>
       <p className="absolute inset-x-0 top-10 mx-auto w-fit rounded-full bg-surface px-3.5 py-1.5 text-[13px] font-medium text-label-2 shadow-sm ring-1 ring-[var(--ui-separator)]">
-        Yorumlar gelince burada duygu skoru, konu puanları ve haftalık özet görünecek
+        Yorumlar gelince burada memnuniyet puanı, konu puanları ve haftalık özet görünecek.
       </p>
     </div>
   </div>

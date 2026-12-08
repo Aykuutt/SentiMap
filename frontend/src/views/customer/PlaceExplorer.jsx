@@ -67,7 +67,7 @@ const PlaceDetail = ({ place, details, analysis, loading, error, saved, onToggle
           type="button"
           onClick={onToggleSave}
           aria-pressed={saved}
-          aria-label={saved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+          aria-label={saved ? 'Kaydedilenlerden çıkarın' : 'Kaydedin'}
           className={cx('press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-control', saved ? 'text-negative' : 'text-label-2 hover:text-label')}
         >
           <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
@@ -82,7 +82,7 @@ const PlaceDetail = ({ place, details, analysis, loading, error, saved, onToggle
           </div>
         )}
         {!loading && error && <p className="text-[14px] text-negative">{error}</p>}
-        {!loading && !error && !analysis && <p className="text-[14px] text-label-2">Bu mekan için Google yorumu bulunamadı.</p>}
+        {!loading && !error && !analysis && <p className="text-[14px] text-label-2">Bu mekân için Google yorumu bulunamadı.</p>}
         {!loading && analysis && (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -127,7 +127,7 @@ const PlaceDetail = ({ place, details, analysis, loading, error, saved, onToggle
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-label-3">Yorumlar Google’dan alınmıştır; Google bir mekan için en fazla 5 yorum paylaşır.</p>
+            <p className="text-[11px] text-label-3">Yorumlar Google’dan alınmıştır; Google bir mekân için en fazla 5 yorum paylaşır.</p>
           </>
         )}
       </div>
@@ -168,7 +168,7 @@ export const PlaceExplorer = ({ caps }) => {
     try {
       showResults(await api.nearbyPlaces({ ...center, category: cat }));
     } catch (err) {
-      setError(api.errorMessage(err, 'Mekanlar yüklenemedi.'));
+      setError(api.errorMessage(err, 'Mekânlar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.'));
       setStatus('error');
     }
   }, []);
@@ -190,7 +190,7 @@ export const PlaceExplorer = ({ caps }) => {
       const kind = category === 'all' ? 'restoran ve kafe' : label.label.toLocaleLowerCase('tr-TR');
       showResults(await api.searchPlaces(`${kind} ${query.trim()}`));
     } catch (err) {
-      setError(api.errorMessage(err, 'Arama yapılamadı.'));
+      setError(api.errorMessage(err, 'Arama yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.'));
       setStatus('error');
     }
   };
@@ -210,7 +210,7 @@ export const PlaceExplorer = ({ caps }) => {
         : null;
       setDetail({ loading: false, details, analysis });
     } catch (err) {
-      setDetail({ loading: false, error: api.errorMessage(err, 'Mekan ayrıntıları alınamadı.') });
+      setDetail({ loading: false, error: api.errorMessage(err, 'Mekân ayrıntıları alınamadı. Biraz sonra tekrar deneyin.') });
     }
   };
 
@@ -224,10 +224,8 @@ export const PlaceExplorer = ({ caps }) => {
     return (
       <div className="space-y-4">
         <Card>
-          <EmptyState icon={KeyRound} color="red" title="Mekan keşfi için Google Places gerekli">
-            Yakındaki mekanları ve yorumlarını görmek için .env dosyasına
-            <code className="mx-1 rounded bg-control px-1">GOOGLE_PLACES_API_KEY</code>
-            ekleyin. Bu sırada Gezi Planla bölümünü kullanabilirsiniz.
+          <EmptyState icon={KeyRound} color="red" title="Mekân keşfi şu an kullanılamıyor">
+            Bu sırada Gezi planlama bölümünü kullanabilirsiniz.
           </EmptyState>
         </Card>
         <SavedList places={savedPlaces} onRemove={toggleSave} />
@@ -244,8 +242,8 @@ export const PlaceExplorer = ({ caps }) => {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Semt, şehir veya mekan ara"
-            aria-label="Semt, şehir veya mekan ara"
+            placeholder="Semt, şehir veya mekân arayın"
+            aria-label="Semt, şehir veya mekân arayın"
             className="h-11 w-full rounded-xl border border-separator bg-surface pl-10 pr-3.5 text-[15px] text-label placeholder:text-label-3 focus:border-tint focus:outline-none"
           />
         </form>
@@ -279,14 +277,14 @@ export const PlaceExplorer = ({ caps }) => {
             {movedFar && status !== 'loading' && (
               <div className="absolute left-1/2 top-5 z-[500] -translate-x-1/2">
                 <Button variant="primary" size="sm" icon={Search} onClick={() => runNearby(mapCenter, category)} className="shadow-lg">
-                  Bu bölgede ara
+                  Bu bölgede arayın
                 </Button>
               </div>
             )}
           </Card>
 
           <Card>
-            <CardHeader icon={Store} color="red" title="Mekanlar" subtitle="Haritayı kaydırıp “Bu bölgede ara”ya dokunun" />
+            <CardHeader icon={Store} color="red" title="Mekânlar" subtitle="Haritayı kaydırıp “Bu bölgede arayın”a dokunun" />
             {status === 'loading' ? (
               <div className="space-y-3 px-5 pb-5">
                 {[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
@@ -313,7 +311,7 @@ export const PlaceExplorer = ({ caps }) => {
                 ))}
               </ul>
             ) : (
-              <p className="px-5 pb-5 text-[14px] text-label-2">Bu bölgede mekan bulunamadı.</p>
+              <p className="px-5 pb-5 text-[14px] text-label-2">Bu bölgede mekân bulunamadı.</p>
             )}
           </Card>
         </div>
@@ -332,8 +330,8 @@ export const PlaceExplorer = ({ caps }) => {
             />
           ) : (
             <Card>
-              <EmptyState icon={MessageSquareText} color="red" title="Bir mekan seçin">
-                Haritadan ya da listeden seçtiğiniz mekanın fotoğrafı ve müşteri yorumlarının özeti burada görünür.
+              <EmptyState icon={MessageSquareText} color="red" title="Bir mekân seçin">
+                Haritadan ya da listeden seçtiğiniz mekânın fotoğrafı ve müşteri yorumlarının özeti burada görünür.
               </EmptyState>
             </Card>
           )}
@@ -355,7 +353,7 @@ const SavedList = ({ places, onRemove }) =>
               <span className="block truncate text-[15px] text-label">{p.name}</span>
               <span className="block truncate text-[13px] text-label-2">{p.address}</span>
             </span>
-            <Button variant="quiet" size="sm" onClick={() => onRemove(p)}>Kaldır</Button>
+            <Button variant="quiet" size="sm" onClick={() => onRemove(p)}>Kaldırın</Button>
           </li>
         ))}
       </ul>
