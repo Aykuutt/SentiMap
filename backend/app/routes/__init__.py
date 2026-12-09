@@ -18,7 +18,7 @@ def health_check():
     """Platformun çalışıp çalışmadığını test eden sağlık kontrolü API'si."""
     return jsonify({
         'status': 'success',
-        'message': 'Sentimap API is healthy and active!',
+        'message': 'Mekanly API is healthy and active!',
         'service': 'Flask Backend skeleton'
     }), 200
 

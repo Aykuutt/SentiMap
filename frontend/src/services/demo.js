@@ -46,7 +46,7 @@ const DEMO_PLAN = {
   city_name: 'İstanbul',
   source: 'demo',
   summary_text: 'Tarihi Yarımada, Galata ve Kadıköy’ü kapsayan, toplu taşımayla rahatça gezilebilen bir gün.',
-  share_message: 'İstanbul gezi planım (GezginAsistan)',
+  share_message: 'İstanbul gezi planım (Mekanly)',
   route_options: [
     {
       option_id: 1,
@@ -99,7 +99,7 @@ export const startTripDemo = async () => {
       plan: DEMO_PLAN,
       routeId: 1,
       messages: [
-        { id: 'welcome', role: 'assistant', text: 'Merhaba, ben GezginAsistan. Planınızı yazarak değiştirebilirsiniz: “daha ekonomik olsun”, “müze ekle” gibi.' },
+        { id: 'welcome', role: 'assistant', text: 'Merhaba, ben Mekanly gezi asistanı. Planınızı yazarak değiştirebilirsiniz: “daha ekonomik olsun”, “müze ekle” gibi.' },
         { id: 'demo-1', role: 'assistant', text: 'İstanbul için 3 rota hazırladım: **Tarihi Yarımada**, **Karaköy ve Galata** ve **Kadıköy ve Moda**. Duraklara tıklayarak ayrıntıları görebilirsiniz.' },
       ],
     })

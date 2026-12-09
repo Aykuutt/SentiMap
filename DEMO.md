@@ -1,4 +1,4 @@
-# SentiMap — Sunum Senaryosu (~4 dakika)
+# Mekanly — Sunum Senaryosu (~4 dakika)
 
 **Hikâye:** Gezgin rotasını planlar, bir kafeye uğrar ve QR ile yorum bırakır. İşletme bu yorumu anında görür, anlar, yanıtlar ve aksiyon alır.
 *"Yorum topla → anla → cevap ver → düzelt"* döngüsü.

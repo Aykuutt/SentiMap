@@ -1,4 +1,4 @@
-# SentiMap
+# Mekanly
 
 Kafe ve restoranlar için müşteri yorumu yönetimi: yorumları okur, neyin sevildiğini ve neyin aksadığını sade bir dille söyler, yanıt taslağı hazırlar ve haftalık aksiyona çevirir. Yanında gezginler için kişisel gezi planlayıcı bulunur.
 

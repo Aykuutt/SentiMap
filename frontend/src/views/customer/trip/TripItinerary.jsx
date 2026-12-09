@@ -19,7 +19,7 @@ const shareText = (plan, option) =>
     '',
     ...option.itinerary.map((s) => `${s.step}. ${s.name}${s.best_time ? ` (${s.best_time})` : ''}`),
     '',
-    'SentiMap ile hazırlandı',
+    'Mekanly ile hazırlandı',
   ].join('\n');
 
 const AddStopSheet = ({ onClose, onAdd }) => {

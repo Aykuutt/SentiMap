@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { cx } from './ui';
 
 /**
- * SentiMap logosu: gülümseyen konum iğnesi. "Müşteri duygusu" + "harita".
+ * Mekanly logosu: gülümseyen konum iğnesi ("mekan" + harita).
  * Renkler marka gradyanından gelir (çivit → mor) ve iki temada da aynıdır.
  */
 export const LogoMark = ({ size = 28, className }) => {
@@ -31,7 +31,7 @@ export const Logo = ({ size = 28, className, textClassName = 'text-[17px]' }) =>
   <span className={cx('inline-flex items-center gap-2', className)}>
     <LogoMark size={size} />
     <span className={cx('font-semibold tracking-[-0.02em] text-label', textClassName)}>
-      Senti<span className="brand-text">Map</span>
+      Mekan<span className="brand-text">ly</span>
     </span>
   </span>
 );

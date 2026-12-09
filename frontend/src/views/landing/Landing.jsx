@@ -182,7 +182,7 @@ const Preview = ({ active }) => {
           <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-          <span className="mx-auto rounded-md bg-control px-3 py-0.5 text-[11px] text-label-2">sentimap.app</span>
+          <span className="mx-auto rounded-md bg-control px-3 py-0.5 text-[11px] text-label-2">mekanly.app</span>
         </div>
         <div className="grid bg-canvas sm:grid-cols-[12rem_1fr]">
           <ul className="hidden space-y-0.5 border-r border-separator p-3 sm:block" aria-hidden="true">
@@ -241,7 +241,7 @@ const AUDIENCES = [
   {
     value: 'kafe', label: 'Kafeler', icon: Coffee, color: 'brown', role: 'business',
     title: 'Kahvenizden servisinize, her ayrıntı için',
-    text: 'Kafelerde yorumlar çoğunlukla bekleme süresi, ortam ve fiyat üzerine yoğunlaşır. SentiMap bunları ayrı ayrı izler, hangisinin puanınızı düşürdüğünü gösterir.',
+    text: 'Kafelerde yorumlar çoğunlukla bekleme süresi, ortam ve fiyat üzerine yoğunlaşır. Mekanly bunları ayrı ayrı izler, hangisinin puanınızı düşürdüğünü gösterir.',
     points: ['Yoğun saatlerdeki servis şikâyetlerini yakalayın', 'Çalışanlarla paylaşılacak haftalık özet', 'Masalara QR ile anlık geri bildirim'],
     cta: 'Kafeniz için başlayın',
   },
@@ -286,7 +286,7 @@ const FAQ = [
   { q: 'Yapay zekânın yazdığı yanıtlar kendiliğinden yayınlanır mı?', a: 'Hayır. Asistan yalnızca taslak hazırlar. Siz okuyup düzenledikten sonra kopyalayıp kullanırsınız.' },
   {
     q: 'Verilerim nerede saklanıyor?',
-    a: 'QR geri bildirimleri SentiMap sunucusunda, işletmenize özel bir anahtarla saklanır ve yalnızca siz görebilirsiniz. Elle eklediğiniz yorumlar şimdilik yalnızca kullandığınız tarayıcıda tutulur.',
+    a: 'QR geri bildirimleri Mekanly sunucusunda, işletmenize özel bir anahtarla saklanır ve yalnızca siz görebilirsiniz. Elle eklediğiniz yorumlar şimdilik yalnızca kullandığınız tarayıcıda tutulur.',
   },
 ];
 
@@ -336,7 +336,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
     <div className="flex min-h-screen flex-col">
       <header className="chrome sticky top-0 z-40 border-b border-separator">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 md:px-8">
-          <a href="#top" className="rounded-lg" aria-label="SentiMap ana sayfa">
+          <a href="#top" className="rounded-lg" aria-label="Mekanly ana sayfa">
             <Logo size={28} />
           </a>
           <nav aria-label="Sayfa bölümleri" className="hidden items-center gap-7 text-[13px] text-label-2 md:flex">
@@ -374,7 +374,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
               <span className="brand-text">büyümeden yakalayın.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-[clamp(1.05rem,1.6vw,1.25rem)] leading-relaxed text-label-2">
-              SentiMap müşterilerinizin yorumlarını sizin yerinize okur. Neyin sevildiğini, neyin aksadığını ve bu hafta neyi düzeltmeniz gerektiğini sade bir dille söyler.
+              Mekanly müşterilerinizin yorumlarını sizin yerinize okur. Neyin sevildiğini, neyin aksadığını ve bu hafta neyi düzeltmeniz gerektiğini sade bir dille söyler.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button variant="primary" className="h-12 px-6 text-[16px]" onClick={() => onStart('business')}>
@@ -548,7 +548,7 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
                 <div className="mt-auto pt-6">
                   {WHATSAPP ? (
                     <a
-                      href={whatsappUrl('Merhaba, SentiMap pilot programı hakkında bilgi almak istiyorum.')}
+                      href={whatsappUrl('Merhaba, Mekanly pilot programı hakkında bilgi almak istiyorum.')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="press inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#25d366] px-5 text-[15px] font-semibold text-white"
@@ -621,20 +621,20 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
             <a href="#fiyat" className="hover:text-label">Fiyat</a>
             <a href="#sss" className="hover:text-label">SSS</a>
             {WHATSAPP && (
-              <a href={whatsappUrl('Merhaba, SentiMap hakkında bilgi almak istiyorum.')} target="_blank" rel="noopener noreferrer" className="hover:text-label">
+              <a href={whatsappUrl('Merhaba, Mekanly hakkında bilgi almak istiyorum.')} target="_blank" rel="noopener noreferrer" className="hover:text-label">
                 İletişim
               </a>
             )}
             <button type="button" onClick={() => onStart('customer', 'login')} className="hover:text-label">Gezgin olarak giriş yapın</button>
             <span className="sm:hidden"><ThemeSwitch theme={theme} onChange={onThemeChange} /></span>
-            <span className="text-label-3">© 2026 SentiMap</span>
+            <span className="text-label-3">© 2026 Mekanly</span>
           </div>
         </div>
       </footer>
 
       {WHATSAPP && (
         <a
-          href={whatsappUrl('Merhaba, SentiMap hakkında bilgi almak istiyorum.')}
+          href={whatsappUrl('Merhaba, Mekanly hakkında bilgi almak istiyorum.')}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp’tan bize yazın"

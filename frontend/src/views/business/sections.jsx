@@ -346,7 +346,7 @@ const ReplySheet = ({ review, businessName, onClose }) => {
           {state.source === 'gemini'
             ? 'Taslak yapay zekâ ile bu yoruma özel hazırlandı. Göndermeden önce okuyup düzenleyin.'
             : 'Taslak, yorumun puanına ve şikâyet edilen konuya göre hazırlandı. Göndermeden önce okuyup düzenleyin.'}{' '}
-          SentiMap yanıtı hiçbir yere göndermez; kopyalayıp Google’da kendiniz paylaşırsınız.
+          Mekanly yanıtı hiçbir yere göndermez; kopyalayıp Google’da kendiniz paylaşırsınız.
         </p>
       </div>
     </Sheet>

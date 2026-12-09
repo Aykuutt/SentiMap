@@ -6,7 +6,7 @@ from app.routes import api_bp
 
 def create_app():
     """
-    Sentimap Monolitik Application Factory.
+    Mekanly Monolitik Application Factory.
     Flask uygulamasını ayağa kaldırır, yapılandırır ve modülleri bağlar.
     """
     # Flask uygulamasını static ve templates klasörlerini tanımlayarak oluşturuyoruz.

@@ -3,7 +3,7 @@ from app.models import db
 
 class User(db.Model):
     """
-    Sentimap platformunun kullanıcı modelidir.
+    Mekanly platformunun kullanıcı modelidir.
     Hem Müşteri (B2C - 'customer') hem de İşletme Yöneticisi (B2B - 'business') rollerini destekler.
     """
     __tablename__ = 'users'
@@ -36,7 +36,7 @@ class User(db.Model):
 
 class Business(db.Model):
     """
-    Sentimap platformunun işletme (B2B) modelidir.
+    Mekanly platformunun işletme (B2B) modelidir.
     İşletmenin konumunu (lat/lng), adını, kategorisini ve sahibini içerir.
     """
     __tablename__ = 'businesses'
