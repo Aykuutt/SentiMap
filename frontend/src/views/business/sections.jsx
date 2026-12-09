@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../services/api';
 import {
   ArrowRight, Check, CircleAlert, CircleCheck, CircleMinus, Frown, KeyRound, ListChecks,
-  MessageSquareText, Smile, Star, Sparkles, Trophy, TriangleAlert, ConciergeBell, Sofa, SprayCan, UtensilsCrossed, Wallet, LayoutList, Reply, Copy, RotateCw,
+  MessageSquareText, Smile, Star, Sparkles, Trophy, TriangleAlert, ConciergeBell, Sofa, SprayCan, UtensilsCrossed, Wallet, LayoutList, Reply, Copy, RotateCw, Search,
 } from 'lucide-react';
-import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Sheet, Skeleton, Stars, cx } from '../../ui/ui';
+import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Sheet, Skeleton, Stars, TextField, cx } from '../../ui/ui';
 import { DataTable, HBarList, POLARITY, SentimentSplitBar } from '../../ui/charts';
 
 const nf = new Intl.NumberFormat('tr-TR');
@@ -356,6 +356,17 @@ const ReplySheet = ({ review, businessName, onClose }) => {
 /* ------------------------------------------------------------------ */
 /* YORUMLAR                                                            */
 /* ------------------------------------------------------------------ */
+
+// Arama için: Türkçe küçük harfe çevirir (İ→i, I→ı), sonra Türkçe harfleri sadeleştirir.
+// Böylece "ISLAK", "ıslak" ve "islak" aynı yorumu bulur; Türkçe klavyesi olmayan da arayabilir.
+const TR_FOLD = { ı: 'i', ç: 'c', ğ: 'g', ö: 'o', ş: 's', ü: 'u' };
+const normalizeForSearch = (s) =>
+  s
+    .toLocaleLowerCase('tr-TR')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // â, î, û gibi şapkaları kaldırır
+    .replace(/[ıçğöşü]/g, (ch) => TR_FOLD[ch]);
+
 export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }) => {
   const [filter, setFilter] = useState(initialFilter);
   const [replyTo, setReplyTo] = useState(null);
@@ -369,7 +380,13 @@ export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }
     }),
     [reviews]
   );
-  const visible = filter === 'all' ? reviews : reviews.filter((r) => r.sentiment_label === filter);
+  const [query, setQuery] = useState('');
+  const needle = normalizeForSearch(query.trim());
+  const visible = reviews.filter(
+    (r) =>
+      (filter === 'all' || r.sentiment_label === filter) &&
+      (!needle || normalizeForSearch(`${r.comment || ''} ${r.author || ''}`).includes(needle))
+  );
   const keywords = analysis.keywords || [];
 
   return (
@@ -389,6 +406,22 @@ export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }
               { value: 'negative', label: 'Olumsuz', count: counts.negative },
             ]}
           />
+        </div>
+        <div className="px-5 pb-4">
+          <TextField
+            id="review-search"
+            type="search"
+            aria-label="Yorumlarda arayın"
+            placeholder="Kelime ya da müşteri adı arayın"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+          />
+          {needle && (
+            <p className="mt-2 text-[13px] text-label-2" role="status">
+              {nf.format(visible.length)} yorum bulundu
+            </p>
+          )}
         </div>
         {visible.length ? (
           <ul>
@@ -427,6 +460,14 @@ export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }
               );
             })}
           </ul>
+        ) : needle ? (
+          <EmptyState
+            icon={Search}
+            title="Bu aramayla eşleşen yorum yok"
+            action={<Button variant="secondary" size="sm" onClick={() => setQuery('')}>Aramayı temizleyin</Button>}
+          >
+            Farklı bir kelime deneyin{filter !== 'all' && ' ya da “Tümü” filtresini seçin'}.
+          </EmptyState>
         ) : (
           <EmptyState icon={MessageSquareText} title="Bu filtrede yorum yok">Başka bir duygu seçmeyi deneyin.</EmptyState>
         )}
