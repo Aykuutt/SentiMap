@@ -14,6 +14,9 @@ class FeedbackApiTests(unittest.TestCase):
         self.addCleanup(env.stop)
         from app import create_app  # DATABASE_URL ayarlandıktan sonra
 
+        from app.services.rate_limit import feedback_limiter
+
+        feedback_limiter.reset()  # sayaçlar bellekte; testler birbirini etkilemesin
         self.client = create_app().test_client()
         r = self.client.post('/api/feedback/pages', json={'name': 'Moda Kahve', 'category': 'Kafe'})
         self.assertEqual(r.status_code, 201)
@@ -66,6 +69,92 @@ class FeedbackApiTests(unittest.TestCase):
             {'text': 'Kahve lezzetli', 'rating': 5, 'author_name': 'Can', 'source': 'qr'},
         ]})
         self.assertEqual(r.get_json()['analyzed_reviews'][0]['source'], 'qr')
+
+
+class FeedbackRateLimitTests(unittest.TestCase):
+    """QR formu hız sınırı: zaman taklit edilir, gerçekten beklenmez."""
+
+    def setUp(self):
+        env = mock.patch.dict(os.environ, {'DATABASE_URL': 'sqlite://'})
+        env.start()
+        self.addCleanup(env.stop)
+        from app import create_app
+        from app.services import rate_limit
+
+        self.rl = rate_limit
+        self.now = 1000.0
+        clock = mock.patch.object(rate_limit.feedback_limiter, '_clock', lambda: self.now)
+        clock.start()
+        self.addCleanup(clock.stop)
+        rate_limit.feedback_limiter.reset()
+        self.addCleanup(rate_limit.feedback_limiter.reset)
+
+        self.client = create_app().test_client()
+        self.page = self.client.post('/api/feedback/pages', json={'name': 'Moda Kahve'}).get_json()
+        self.url = f"/api/feedback/pages/{self.page['code']}/entries"
+
+    def send(self, ip='203.0.113.1', url=None, **body):
+        return self.client.post(url or self.url, json={'rating': 4, 'text': 'Güzeldi', **body},
+                                environ_base={'REMOTE_ADDR': ip})
+
+    def stored_count(self):
+        r = self.client.get(self.url, headers={'X-Owner-Token': self.page['owner_token']})
+        return len(r.get_json()['entries'])
+
+    def test_fourth_submission_gets_429_with_turkish_message(self):
+        for _ in range(3):
+            self.assertEqual(self.send().status_code, 201)
+        r = self.send()
+        self.assertEqual(r.status_code, 429)
+        self.assertEqual(r.get_json(), {'status': 'error', 'message': self.rl.RATE_LIMIT_MESSAGE})
+        self.assertEqual(self.stored_count(), 3)
+
+    def test_other_ip_is_not_affected(self):
+        for _ in range(4):
+            self.send(ip='203.0.113.1')
+        self.assertEqual(self.send(ip='203.0.113.2').status_code, 201)
+
+    def test_other_page_is_not_affected(self):
+        for _ in range(4):
+            self.send()
+        other = self.client.post('/api/feedback/pages', json={'name': 'Başka Kafe'}).get_json()
+        self.assertEqual(self.send(url=f"/api/feedback/pages/{other['code']}/entries").status_code, 201)
+
+    def test_can_submit_again_after_window(self):
+        for _ in range(3):
+            self.send()
+        self.now += self.rl.PER_IP_WINDOW - 1
+        self.assertEqual(self.send().status_code, 429)
+        self.now += 2
+        self.assertEqual(self.send().status_code, 201)
+
+    def test_invalid_and_honeypot_submissions_do_not_count(self):
+        for _ in range(5):
+            self.assertEqual(self.send(rating=9).status_code, 400)
+            self.assertEqual(self.send(website='spam.example').status_code, 201)
+        self.assertEqual(self.send().status_code, 201)
+
+    def test_page_limit_across_many_ips(self):
+        for i in range(self.rl.PER_PAGE_LIMIT):
+            self.assertEqual(self.send(ip=f'198.51.100.{i}').status_code, 201)
+        self.assertEqual(self.send(ip='192.0.2.1').status_code, 429)
+        self.now += self.rl.PER_PAGE_WINDOW + 1
+        self.assertEqual(self.send(ip='192.0.2.1').status_code, 201)
+
+    def test_forwarded_for_identifies_client_behind_proxy(self):
+        # Vekil arkasında herkes aynı remote_addr ile gelir; farklı müşteriler birbirini engellememeli
+        for _ in range(3):
+            self.client.post(self.url, json={'rating': 5}, headers={'X-Forwarded-For': '203.0.113.7, 10.0.0.1'})
+        r = self.client.post(self.url, json={'rating': 5}, headers={'X-Forwarded-For': '203.0.113.8, 10.0.0.1'})
+        self.assertEqual(r.status_code, 201)
+
+    def test_ip_is_not_stored(self):
+        self.send(ip='203.0.113.99')
+        from app.models.feedback import Feedback
+
+        self.assertNotIn('ip', [c.name.lower() for c in Feedback.__table__.columns])
+        r = self.client.get(self.url, headers={'X-Owner-Token': self.page['owner_token']})
+        self.assertNotIn('203.0.113.99', r.get_data(as_text=True))
 
 
 class ReplyAssistantTests(unittest.TestCase):
