@@ -387,9 +387,14 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
             <p className="mt-3 text-[13px] text-label-3">Örnek işletme hemen açılır, kayıt gerekmez.</p>
 
             <div className="mt-14 mb-6 flex justify-center">
-              <div className="-mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <SegmentedControl label="Panelden örnekler" value={active} onChange={setActive} options={SHOWCASE} />
-              </div>
+              <SegmentedControl
+                label="Panelden örnekler"
+                value={active}
+                onChange={setActive}
+                options={SHOWCASE}
+                mobileCols="grid-cols-3"
+                className="max-w-md sm:max-w-none"
+              />
             </div>
             <div className="text-left">
               <Preview active={active} />

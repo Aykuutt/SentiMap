@@ -48,9 +48,9 @@ export const Button = ({ variant = 'secondary', size = 'md', className, icon: Ic
  * Segmented control — HIG: yakından ilişkili görünümler arasında geçiş için.
  * Seçim göstergesi yalnızca transform ile kayar; içerik geçişi animasyonsuzdur (sık kullanılır).
  */
-export const SegmentedControl = ({ options, value, onChange, label, className, size = 'md' }) => {
+export const SegmentedControl = ({ options, value, onChange, label, className, size = 'md', mobileCols }) => {
   const listRef = useRef(null);
-  const [thumb, setThumb] = useState({ x: 0, w: 0, animate: false });
+  const [thumb, setThumb] = useState({ x: 0, y: 0, w: 0, h: 0, animate: false });
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -58,7 +58,15 @@ export const SegmentedControl = ({ options, value, onChange, label, className, s
     const measure = () => {
       const active = list.querySelector('[aria-checked="true"]');
       // İlk ölçümde animasyon yok (göstergenin 0'dan büyümesini önler); sonraki seçimlerde kayar
-      if (active) setThumb((t) => ({ x: active.offsetLeft, w: active.offsetWidth, animate: t.w > 0 }));
+      if (active) {
+        setThumb((t) => ({
+          x: active.offsetLeft,
+          y: active.offsetTop,
+          w: active.offsetWidth,
+          h: active.offsetHeight,
+          animate: t.w > 0,
+        }));
+      }
     };
     measure();
     // Düğme genişlikleri yazı tipi yüklenince değişebilir: her birini ayrıca izle
@@ -85,15 +93,19 @@ export const SegmentedControl = ({ options, value, onChange, label, className, s
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={cx('relative inline-flex rounded-[10px] bg-control p-0.5', className)}
+      className={cx(
+        'relative rounded-[10px] bg-control p-0.5',
+        mobileCols ? `grid w-full sm:inline-flex sm:w-auto ${mobileCols}` : 'inline-flex',
+        className
+      )}
     >
       <span
         aria-hidden="true"
         className={cx(
           thumb.animate && 'segment-thumb',
-          'absolute top-0.5 bottom-0.5 left-0 rounded-[8px] bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.12),0_1px_1px_rgba(0,0,0,0.04)]'
+          'absolute top-0 left-0 rounded-[8px] bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.12),0_1px_1px_rgba(0,0,0,0.04)]'
         )}
-        style={{ width: thumb.w, transform: `translateX(${thumb.x}px)` }}
+        style={{ width: thumb.w, height: thumb.h, transform: `translate(${thumb.x}px, ${thumb.y}px)` }}
       />
       {options.map((o) => {
         const active = o.value === value;
@@ -107,7 +119,11 @@ export const SegmentedControl = ({ options, value, onChange, label, className, s
             onClick={() => onChange(o.value)}
             className={cx(
               'relative z-[1] flex-1 whitespace-nowrap rounded-[8px] font-medium transition-colors duration-150',
-              size === 'sm' ? 'px-3 py-1 text-[13px]' : 'px-4 py-1.5 text-[14px]',
+              size === 'sm'
+                ? 'px-3 py-1 text-[13px]'
+                : mobileCols
+                  ? 'px-2 py-1.5 text-[13px] sm:px-4 sm:text-[14px]'
+                  : 'px-4 py-1.5 text-[14px]',
               active ? 'text-label' : 'text-label-2 hover:text-label'
             )}
           >
