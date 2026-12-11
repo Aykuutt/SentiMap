@@ -8,11 +8,11 @@
 
 | Kişi | Görev | Dal | Kontrol eden |
 | --- | --- | --- | --- |
-| 🛠 Nuri Enes *(müsait değilse Tuana)* | API kötüye kullanım koruması | `feat/hafta-02-api-sinirlari` | Dilara |
-| 📋 Dilara | Üretim ayarları + lint temizliği | `feat/hafta-02-uretim-ayarlari` | Nuri Enes *(yoksa Tuana)* |
-| 🔍 Sude | Yasal metinler + hesap sistemi araştırması | `arastirma/hafta-02-yasal` | Ece |
-| 🎨 Tuana | Güven veren sayfalar (yasal sayfalar, paylaşım önizlemesi, iletişim) | `feat/hafta-02-guven-sayfalari` | Sude |
-| 🧪 Ece | Satış gözüyle test + güvenlik kontrolü | `test/hafta-02-satis-guvenlik` | Tuana |
+| 🛠 Nuri Enes *(müsait değilse Tuana)* | API kötüye kullanım koruması (#27) | `feat/hafta-02-api-sinirlari` | Dilara |
+| 📋 Dilara | Üretim ayarları + lint temizliği (#28) | `feat/hafta-02-uretim-ayarlari` | Nuri Enes *(yoksa Tuana)* |
+| 🔍 Sude | Yasal metinler + hesap sistemi araştırması (#29) | `arastirma/hafta-02-yasal` | Ece |
+| 🎨 Tuana | Güven veren sayfalar (#30) | `feat/hafta-02-guven-sayfalari` | Sude |
+| 🧪 Ece | Satış gözüyle test + güvenlik kontrolü (#31) | `test/hafta-02-satis-guvenlik` | Tuana |
 
 **Bağımlılıklar:**
 - Sude yasal metin taslaklarını **Gün 3**'e kadar PR'a koyar → Tuana sayfalara onları yerleştirir (Gün 1–3 arası sayfa iskeleti + paylaşım önizlemesiyle başlar).
