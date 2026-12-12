@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import {
   ArrowRight, BellRing, CalendarDays, Check, MessageCircle, ChartNoAxesColumn, ChevronDown, ClipboardList, Coffee, FileText, LayoutGrid,
-  ListChecks, MessageSquareReply, MessageSquareText, QrCode, Route, Sparkles, Store, Trophy, UtensilsCrossed,
+  ListChecks, Mail, MessageSquareReply, MessageSquareText, QrCode, Route, Sparkles, Store, Trophy, UtensilsCrossed,
 } from 'lucide-react';
 import { Badge, Button, IconTile, SegmentedControl, Stars, cx } from '../../ui/ui';
 import { Logo } from '../../ui/Brand';
 import { ThemeSwitch } from '../../ui/ThemeSwitch';
+import { LEGAL_PAGES } from '../legal/legalContent';
 
 /* ------------------------------------------------------------------ */
 /* Örnek ekranlar (panelin gerçek bileşenlerine benzer, örnek veriyle)  */
@@ -263,6 +264,8 @@ const AUDIENCES = [
 
 // İletişim: proje kökündeki .env içinde VITE_WHATSAPP_NUMBER=905xxxxxxxxx tanımlanırsa WhatsApp düğmeleri görünür
 const WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, '');
+// VITE_CONTACT_EMAIL tanımlanırsa alt bilgide iletişim e-postası görünür
+const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL || '').trim();
 const whatsappUrl = (text) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 
 const PLAN_FEATURES = [
@@ -620,6 +623,16 @@ export const Landing = ({ theme, onThemeChange, onStart, onLogin, onDemo }) => {
             <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-label-2">
               Kafe ve restoranlar için müşteri yorumu analizi, yanıt asistanı ve QR geri bildirimi.
             </p>
+            {CONTACT_EMAIL && (
+              <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-tint hover:underline">
+                <Mail size={14} aria-hidden="true" /> {CONTACT_EMAIL}
+              </a>
+            )}
+            <nav aria-label="Yasal bilgiler" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-label-2">
+              {LEGAL_PAGES.map((p) => (
+                <a key={p.hash} href={p.hash} className="hover:text-label">{p.title}</a>
+              ))}
+            </nav>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-label-2">
             <a href="#ozellikler" className="hover:text-label">Özellikler</a>
