@@ -9,10 +9,14 @@ import { ThemeSwitch, useTheme } from './ui/ThemeSwitch';
 import { Logo } from './ui/Brand';
 import { Landing } from './views/landing/Landing';
 import { startBusinessDemo } from './services/demo';
+import { LegalPage } from './views/legal/LegalPage';
+import { LEGAL_PAGES, legalPageFor } from './views/legal/legalContent';
 
 // QR kod bağlantısı: /geri-bildirim/<kod> -> giriş gerektirmeyen müşteri formu
 const FEEDBACK_CODE = window.location.pathname.match(/^\/geri-bildirim\/([A-Za-z0-9_-]{6,32})\/?$/)?.[1] || null;
 const hashMode = () => ({ '#giris': 'login', '#basla': 'signup' })[window.location.hash] || null;
+// Yasal sayfalar: #gizlilik, #kvkk, #kosullar (giriş yapılmış olsun ya da olmasın açılır)
+const hashLegal = () => legalPageFor(window.location.hash);
 
 export const App = () => {
   const [theme, setTheme] = useTheme();
@@ -36,8 +40,12 @@ export const App = () => {
   const authOpen = authMode !== null;
   const setAuthOpen = (open) => !open && setAuthMode(null);
   const [authRole, setAuthRole] = useState('business');
+  const [legal, setLegal] = useState(hashLegal);
   useEffect(() => {
-    const onHash = () => setAuthMode(hashMode());
+    const onHash = () => {
+      setAuthMode(hashMode());
+      setLegal(hashLegal());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -50,7 +58,13 @@ export const App = () => {
   const goHome = () => {
     window.history.pushState(null, '', window.location.pathname);
     setAuthOpen(false);
+    setLegal(null);
     window.scrollTo(0, 0);
+  };
+  // Yasal sayfadan geri: site içinden gelindiyse önceki sayfaya, yeni sekmede açıldıysa ana sayfaya
+  const leaveLegal = () => {
+    if (window.history.length > 1) window.history.back();
+    else goHome();
   };
 
   const handleAuthSuccess = (user) => {
@@ -77,7 +91,7 @@ export const App = () => {
   const isBusiness = Boolean(currentUser) && activePortal === 'business';
   const themeAttr = theme === 'system' ? undefined : theme;
 
-  if (!currentUser && !FEEDBACK_CODE && !authOpen) {
+  if (!currentUser && !FEEDBACK_CODE && !authOpen && !legal) {
     return (
       <div data-theme={themeAttr} className="ui relative min-h-screen overflow-x-hidden bg-canvas">
         <Landing
@@ -97,7 +111,7 @@ export const App = () => {
       <header className="chrome sticky top-0 z-40 w-full border-b border-separator">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
-            {currentUser || FEEDBACK_CODE ? (
+            {(currentUser || FEEDBACK_CODE) && !legal ? (
               <Logo size={28} />
             ) : (
               <button type="button" onClick={goHome} className="press rounded-lg" aria-label="Ana sayfaya dön">
@@ -149,7 +163,9 @@ export const App = () => {
       </header>
 
       <main className="relative z-10 flex w-full flex-1 flex-col">
-        {FEEDBACK_CODE ? (
+        {legal ? (
+          <LegalPage page={legal} onBack={leaveLegal} />
+        ) : FEEDBACK_CODE ? (
           <FeedbackPage code={FEEDBACK_CODE} />
         ) : !currentUser ? (
           <AuthView key={`${authRole}-${authMode}`} mode={authMode || 'login'} onAuthSuccess={handleAuthSuccess} caps={caps} initialRole={authRole} onBack={goHome} />
@@ -161,7 +177,14 @@ export const App = () => {
       </main>
 
       <footer className={`relative z-10 w-full border-t border-separator py-5 text-center ${isBusiness ? 'hidden lg:block' : ''}`}>
-        <p className="text-[12px] text-label-3">Mekanly · 2026</p>
+        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 text-[12px] text-label-3">
+          <span>Mekanly · 2026</span>
+          {LEGAL_PAGES.map((p) => (
+            <a key={p.hash} href={p.hash} className="hover:text-label-2">
+              {p.title}
+            </a>
+          ))}
+        </p>
       </footer>
     </div>
   );

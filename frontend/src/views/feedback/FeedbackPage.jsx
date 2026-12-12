@@ -127,6 +127,12 @@ export const FeedbackPage = ({ code }) => {
             <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-label-3">
               <Lock size={12} aria-hidden="true" /> Yorumunuz yalnızca işletmeyle paylaşılır, herkese açık yayınlanmaz.
             </p>
+            <p className="-mt-4 text-center text-[12px] text-label-3">
+              Bilgilerinizin nasıl işlendiği:{' '}
+              <a href="/#kvkk" target="_blank" rel="noopener" className="text-tint underline-offset-2 hover:underline">
+                KVKK aydınlatma metni
+              </a>
+            </p>
           </form>
         )}
       </Card>
