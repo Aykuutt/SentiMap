@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { LogoMark } from '../../ui/Brand';
-import { weekRange } from './WeeklySummary';
+import { weekRange } from './weekly';
 
 const nf = new Intl.NumberFormat('tr-TR');
 const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

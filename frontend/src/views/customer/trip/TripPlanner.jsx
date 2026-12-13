@@ -3,7 +3,8 @@ import { CalendarDays, CloudOff, Gauge, MapPin, Route, SlidersHorizontal, Wallet
 import { api } from '../../../services/api';
 import { Button, Card, EmptyState, HeroCard, SegmentedControl, Skeleton } from '../../../ui/ui';
 import { cityColors } from './data';
-import { DEFAULT_PREFS, TripQuiz } from './TripQuiz';
+import { TripQuiz } from './TripQuiz';
+import { DEFAULT_PREFS } from './defaultPrefs';
 import { TripItinerary } from './TripItinerary';
 import { RouteMap } from './RouteMap';
 import { TripChat } from './TripChat';

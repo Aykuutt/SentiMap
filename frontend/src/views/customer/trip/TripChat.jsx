@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { Card, cx } from '../../../ui/ui';
+import { Card } from '../../../ui/ui';
+import { cx } from '../../../ui/cx';
 import { QUICK_PROMPTS } from './data';
 
 // **kalın** biçimini destekleyen basit metin çizici (HTML enjekte etmez)

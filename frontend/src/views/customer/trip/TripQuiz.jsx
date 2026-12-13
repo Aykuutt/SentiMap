@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Bus, CalendarDays, Car, Check, Footprints, GraduationCap, Heart, MapPin, Minus, Plus, Search, Wallet } from 'lucide-react';
-import { Button, Card, Chip, IconTile, OptionCard, TextField, cx } from '../../../ui/ui';
+import { Button, Card, Chip, IconTile, OptionCard, TextField } from '../../../ui/ui';
+import { cx } from '../../../ui/cx';
 import {
   BUDGETS, CITY_CARDS, COMPANIONS, FOOD_CATEGORIES, INTERESTS, POPULAR_CITIES, PROVINCES, TEMPOS, TRANSIT_MODES,
   categoryStyle, findProvince,
 } from './data';
+import { DEFAULT_PREFS } from './defaultPrefs';
 
 const TRANSIT_ICONS = { 'Toplu taşıma': Bus, Yürüyüş: Footprints, 'Araç / taksi': Car };
 const STEPS = ['Nereye?', 'Gezinin şekli', 'Bütçe ve ulaşım', 'İlgi alanları'];
@@ -78,19 +80,6 @@ const Section = ({ title, hint, children }) => (
     {children}
   </fieldset>
 );
-
-export const DEFAULT_PREFS = {
-  city_name: '',
-  days_count: 2,
-  tempo: 'Dengeli',
-  companion: 'Yalnız',
-  is_student: false,
-  budget: 'Dengeli',
-  transit_modes: ['Toplu taşıma', 'Yürüyüş'],
-  interests: ['Tarih', 'Gastronomi'],
-  food_categories: ['Geleneksel Türk'],
-  accommodation: '',
-};
 
 export const TripQuiz = ({ initial = DEFAULT_PREFS, onComplete, busy }) => {
   const [step, setStep] = useState(0);

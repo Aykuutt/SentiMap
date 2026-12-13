@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { cx } from './ui';
+import { cx } from './cx';
+import { POLARITY } from './polarity';
 
 /*
  * Grafik kuralları (dataviz):
@@ -8,12 +9,6 @@ import { cx } from './ui';
  *  - Metin asla seri rengini giymez; kimliği yanındaki renkli işaret taşır.
  *  - Her grafikte fareyle üzerine gelme ipucu + tablo görünümü vardır (renk tek başına bilgi taşımaz).
  */
-
-export const POLARITY = {
-  positive: { label: 'Olumlu', color: 'var(--viz-pos)' },
-  neutral: { label: 'Nötr', color: 'var(--viz-neu)' },
-  negative: { label: 'Olumsuz', color: 'var(--viz-neg)' },
-};
 
 const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
 
