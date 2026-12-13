@@ -618,9 +618,9 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
             icon={Sparkles}
             color="purple"
             title="Bölge değerlendirmesi"
-            subtitle={competitor.source === 'gemini' ? 'Yapay zekâ ile yorumlardan çıkarıldı' : 'Puanlar ve yorumlardaki ifadelerden otomatik çıkarıldı'}
+            subtitle={activeCompetitor.source === 'gemini' ? 'Yapay zekâ ile yorumlardan çıkarıldı' : 'Puanlar ve yorumlardaki ifadelerden otomatik çıkarıldı'}
           />
-          <p className="max-w-[72ch] whitespace-pre-wrap px-5 pb-5 text-[14px] leading-relaxed text-label">{competitor.summary}</p>
+          <p className="max-w-[72ch] whitespace-pre-wrap px-5 pb-5 text-[14px] leading-relaxed text-label">{activeCompetitor.summary}</p>
         </Card>
       )}
     </div>
