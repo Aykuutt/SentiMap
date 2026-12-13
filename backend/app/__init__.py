@@ -4,6 +4,53 @@ from flask_cors import CORS
 from app.models import db
 from app.routes import api_bp
 
+# Geliştirme sunucusu adresleri: ALLOWED_ORIGINS tanımlı değilse yalnızca bunlara izin verilir.
+DEFAULT_ALLOWED_ORIGINS = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:8080',
+    'http://127.0.0.1:8080',
+]
+
+DEFAULT_MAX_REQUEST_MB = 2
+
+# CSP yalnızca çerçeveye gömülmeyi kapatır (frame-ancestors); script/stil kurallarına
+# dokunmadığı için sitenin çalışmasını etkilemez.
+SECURITY_HEADERS = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "frame-ancestors 'none'",
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+}
+
+_TRUE_VALUES = {'1', 'true', 'evet', 'yes', 'on'}
+
+
+def debug_enabled(env=None):
+    """Hata ayıklama modu yalnızca FLASK_DEBUG açıkça '1' / 'true' verilirse açılır."""
+    env = os.environ if env is None else env
+    return str(env.get('FLASK_DEBUG', '')).strip().lower() in _TRUE_VALUES
+
+
+def allowed_origins(env=None):
+    """ALLOWED_ORIGINS'i (virgülle ayrılmış) listeye çevirir; boşsa yalnızca localhost."""
+    env = os.environ if env is None else env
+    raw = env.get('ALLOWED_ORIGINS', '')
+    origins = [o.strip().rstrip('/') for o in raw.split(',') if o.strip()]
+    return origins or list(DEFAULT_ALLOWED_ORIGINS)
+
+
+def max_request_bytes(env=None):
+    """İstek gövdesi sınırı (bayt). MAX_REQUEST_MB geçersizse varsayılan 2 MB."""
+    env = os.environ if env is None else env
+    try:
+        mb = float(env.get('MAX_REQUEST_MB', DEFAULT_MAX_REQUEST_MB))
+    except (TypeError, ValueError):
+        mb = DEFAULT_MAX_REQUEST_MB
+    if mb <= 0:
+        mb = DEFAULT_MAX_REQUEST_MB
+    return int(mb * 1024 * 1024)
+
 def create_app():
     """
     Mekanly Monolitik Application Factory.
@@ -40,10 +87,24 @@ def create_app():
     # Veritabanı nesnemizi Flask uygulamasına bağlıyoruz.
     db.init_app(app)
 
-    # 2. CORS Yapılandırması (Zorunlu Hekaton Kuralı)
-    # ALLOWED_ORIGINS çevre değişkeni kullanılarak sadece '/api/*' rotalarına izin verilmektedir.
-    allowed_origins = os.environ.get("ALLOWED_ORIGINS", "*")
-    CORS(app, resources={r"/api/*": {"origins": allowed_origins}})
+    # 2. CORS Yapılandırması
+    # İzin verilen adresler ALLOWED_ORIGINS'ten (virgülle ayrılmış) gelir; tanımlı değilse
+    # yalnızca localhost adresleri. Yalnızca '/api/*' rotalarına uygulanır.
+    CORS(app, resources={r"/api/*": {"origins": allowed_origins()}})
+
+    # 2b. İstek gövdesi boyut sınırı (MAX_REQUEST_MB, varsayılan 2 MB). Aşılırsa 413.
+    app.config['MAX_CONTENT_LENGTH'] = max_request_bytes()
+
+    @app.errorhandler(413)
+    def request_too_large(_err):
+        return {"error": "Gönderdiğiniz veri çok büyük. Lütfen daha kısa bir içerikle tekrar deneyin."}, 413
+
+    # 2c. Temel güvenlik başlıkları (her yanıta; route kendi değerini verdiyse ona dokunulmaz)
+    @app.after_request
+    def add_security_headers(response):
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
 
     # 3. Blueprint Register (Zorunlu Hekaton Kuralı)
     # api_bp blueprint'i bu kısımda sisteme kaydedilmektedir.
