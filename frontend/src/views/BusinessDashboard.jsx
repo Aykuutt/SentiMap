@@ -381,7 +381,7 @@ export const BusinessDashboard = ({ currentUser, caps, onLogout }) => {
           <div className="flex shrink-0 flex-wrap gap-2">
             {status === 'ready' && analysis && (
               <Button variant="secondary" icon={FileText} onClick={() => setPrinting(true)} title="Raporu PDF olarak kaydedin">
-                Raporu indirin
+                Raporu yazdır / PDF kaydet
               </Button>
             )}
             {isManual && status !== 'needs-reviews' && (

@@ -117,7 +117,7 @@ export const WeeklySummary = ({ weekly, onNavigate, onReport }) => {
         subtitle={weekly.hasDates ? weekRange(weekly) : 'Haftalık özet'}
         accessory={
           <Button variant="secondary" size="sm" icon={FileText} onClick={onReport} title="Raporu PDF olarak kaydedin">
-            Raporu indirin
+            Raporu yazdır / PDF kaydet
           </Button>
         }
       />

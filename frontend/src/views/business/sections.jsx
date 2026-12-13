@@ -506,8 +506,13 @@ export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }
 /* ------------------------------------------------------------------ */
 /* RAKİPLER                                                            */
 /* ------------------------------------------------------------------ */
+import { DEMO_BUSINESS, DEMO_COMPETITORS } from '../../services/demo';
+
 export const CompetitorsSection = ({ business, competitor, onRetry }) => {
-  if (business.source !== 'google') {
+  const isDemo = business.name === DEMO_BUSINESS;
+  const activeCompetitor = isDemo ? DEMO_COMPETITORS : competitor;
+
+  if (!isDemo && business.source !== 'google') {
     return (
       <Card>
         <EmptyState icon={Trophy} color="orange" title="Rakipler için Google hesabı bağlantısı gerekiyor">
@@ -518,7 +523,7 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
     );
   }
 
-  if (competitor.status === 'loading' || competitor.status === 'idle') {
+  if (activeCompetitor.status === 'loading' || activeCompetitor.status === 'idle') {
     return (
       <Card className="p-5">
         <p className="mb-4 text-[13px] text-label-2">Yakındaki rakipler bulunuyor ve yorumları inceleniyor…</p>
@@ -535,16 +540,16 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
     );
   }
 
-  if (competitor.status !== 'ready' || !competitor.ranking?.length) {
+  if (activeCompetitor.status !== 'ready' || !activeCompetitor.ranking?.length) {
     return (
       <Card>
         <EmptyState
           icon={KeyRound}
           color="gray"
-          title={competitor.status === 'error' ? 'Rakipler şu an yüklenemiyor' : 'Yakında rakip bulunamadı'}
+          title={activeCompetitor.status === 'error' ? 'Rakipler şu an yüklenemiyor' : 'Yakında rakip bulunamadı'}
           action={onRetry && <Button variant="secondary" onClick={onRetry}>Tekrar deneyin</Button>}
         >
-          {competitor.status === 'error'
+          {activeCompetitor.status === 'error'
             ? 'Birkaç dakika sonra tekrar deneyin.'
             : 'Çevrenizde karşılaştırılacak benzer bir işletme bulunamadı.'}
         </EmptyState>
@@ -552,7 +557,7 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
     );
   }
 
-  const ranking = competitor.ranking;
+  const ranking = activeCompetitor.ranking;
   const me = ranking.find((c) => c.is_target);
 
   return (
@@ -568,7 +573,13 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
       </div>
 
       <Card>
-        <CardHeader icon={Trophy} color="orange" title="Bölge sıralaması" subtitle="Yakındaki benzer işletmeler, Google puanına göre" />
+        <CardHeader
+          icon={Trophy}
+          color="orange"
+          title="Bölge sıralaması"
+          subtitle="Yakındaki benzer işletmeler, Google puanına göre"
+          right={isDemo && <Badge tone="neutral">Örnek veri</Badge>}
+        />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-[14px]">
             <thead>
@@ -601,7 +612,7 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
         </div>
       </Card>
 
-      {competitor.summary && (
+      {activeCompetitor.summary && (
         <Card>
           <CardHeader
             icon={Sparkles}
