@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Heart, KeyRound, MapPin, MessageSquareText, Search, Store } from 'lucide-react';
 import { api } from '../../services/api';
-import { Badge, Button, Card, CardHeader, EmptyState, SegmentedControl, Skeleton, Stars, cx } from '../../ui/ui';
-import { POLARITY, SentimentSplitBar } from '../../ui/charts';
+import { Badge, Button, Card, CardHeader, EmptyState, SegmentedControl, Skeleton, Stars } from '../../ui/ui';
+import { cx } from '../../ui/cx';
+import { SentimentSplitBar } from '../../ui/charts';
+import { POLARITY } from '../../ui/polarity';
 import { MapView } from '../../ui/MapView';
-import { sentimentVerdict } from '../business/sections';
+import { sentimentVerdict } from '../business/sectionMeta';
 
 const DEFAULT_CENTER = { lat: 41.0252, lng: 28.9754 }; // Karaköy
 const CATEGORIES = [

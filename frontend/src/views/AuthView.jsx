@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { BarChart3, ChevronLeft, Landmark, MapPin, MessageSquareText, Route, Search, Sparkles, Store, UtensilsCrossed, Waves } from 'lucide-react';
 import { api } from '../services/api';
 import { startBusinessDemo, startTripDemo } from '../services/demo';
-import { Button, Card, IconTile, OptionCard, SegmentedControl, Skeleton, TextField, cx } from '../ui/ui';
+import { Button, Card, IconTile, OptionCard, SegmentedControl, Skeleton, TextField } from '../ui/ui';
+import { cx } from '../ui/cx';
 
 const DEMO_PIN = '1234';
 

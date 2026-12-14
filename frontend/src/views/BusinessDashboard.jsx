@@ -5,14 +5,18 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { DEMO_BUSINESS } from '../services/demo';
-import { Badge, Button, Card, EmptyState, HeroCard, IconTile, Skeleton, cx } from '../ui/ui';
+import { Badge, Button, Card, EmptyState, HeroCard, IconTile, Skeleton } from '../ui/ui';
+import { cx } from '../ui/cx';
 import {
-  ActionsSection, CompetitorsSection, NAV_ITEMS, OverviewSection, ReviewsSection,
+  ActionsSection, CompetitorsSection, OverviewSection, ReviewsSection,
 } from './business/sections';
-import { AddReviewsSheet, parseReviewLines, reviewsToText } from './business/AddReviewsSheet';
+import { NAV_ITEMS } from './business/sectionMeta';
+import { AddReviewsSheet } from './business/AddReviewsSheet';
+import { parseReviewLines, reviewsToText } from './business/reviewText';
 import { FeedbackSection } from './business/FeedbackSection';
 import { Onboarding } from './business/Onboarding';
-import { WeeklySummary, computeWeekly } from './business/WeeklySummary';
+import { WeeklySummary } from './business/WeeklySummary';
+import { computeWeekly } from './business/weekly';
 import { PrintReport } from './business/Report';
 
 const NAV_ICONS = { overview: LayoutGrid, reviews: MessageSquareText, feedback: QrCode, competitors: Trophy, actions: ListChecks };

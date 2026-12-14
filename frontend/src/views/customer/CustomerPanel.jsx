@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MapPin, Route } from 'lucide-react';
-import { IconTile, SegmentedControl, cx } from '../../ui/ui';
+import { IconTile, SegmentedControl } from '../../ui/ui';
+import { cx } from '../../ui/cx';
 import { TripPlanner } from './trip/TripPlanner';
 import { PlaceExplorer } from './PlaceExplorer';
 

@@ -3,7 +3,8 @@ import {
   ArrowRight, BellRing, CalendarDays, Check, MessageCircle, ChartNoAxesColumn, ChevronDown, ClipboardList, Coffee, FileText, LayoutGrid,
   ListChecks, MessageSquareReply, MessageSquareText, QrCode, Route, Sparkles, Store, Trophy, UtensilsCrossed,
 } from 'lucide-react';
-import { Badge, Button, IconTile, SegmentedControl, Stars, cx } from '../../ui/ui';
+import { Badge, Button, IconTile, SegmentedControl, Stars } from '../../ui/ui';
+import { cx } from '../../ui/cx';
 import { Logo } from '../../ui/Brand';
 import { ThemeSwitch } from '../../ui/ThemeSwitch';
 

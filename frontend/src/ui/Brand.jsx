@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { cx } from './ui';
+import { cx } from './cx';
 
 /**
  * Mekanly logosu: gülümseyen konum iğnesi ("mekan" + harita).

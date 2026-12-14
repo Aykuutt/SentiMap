@@ -1,31 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../services/api';
 import {
-  ArrowRight, Check, CircleAlert, CircleCheck, CircleMinus, Frown, KeyRound, ListChecks,
+  ArrowRight, Check, Frown, KeyRound, ListChecks,
   MessageSquareText, Smile, Star, Sparkles, Trophy, TriangleAlert, ConciergeBell, Sofa, SprayCan, UtensilsCrossed, Wallet, LayoutList, Reply, Copy, RotateCw, Search,
 } from 'lucide-react';
-import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Sheet, Skeleton, Stars, TextField, cx } from '../../ui/ui';
-import { DataTable, HBarList, POLARITY, SentimentSplitBar } from '../../ui/charts';
+import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Sheet, Skeleton, Stars, TextField } from '../../ui/ui';
+import { cx } from '../../ui/cx';
+import { DataTable, HBarList, SentimentSplitBar } from '../../ui/charts';
+import { POLARITY } from '../../ui/polarity';
+import { PRIORITY, sentimentVerdict } from './sectionMeta';
 
 const nf = new Intl.NumberFormat('tr-TR');
 const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // Duygu sonucuna göre başlık kartının ışık renkleri
 const HERO_COLORS = { positive: ['green', 'teal'], neutral: ['orange', 'yellow'], negative: ['red', 'pink'] };
-
-export const sentimentVerdict = (label) => {
-  if (label === 'positive') return { tone: 'positive', icon: CircleCheck, text: 'Ağırlıklı olumlu' };
-  if (label === 'negative') return { tone: 'negative', icon: CircleAlert, text: 'Ağırlıklı olumsuz' };
-  return { tone: 'caution', icon: CircleMinus, text: 'Karışık' };
-};
-
-// Öneri tipi -> öncelik etiketi (renk + ikon + metin birlikte)
-export const PRIORITY = {
-  danger: { tone: 'negative', icon: CircleAlert, label: 'Öncelikli' },
-  warning: { tone: 'caution', icon: TriangleAlert, label: 'Önemli' },
-  info: { tone: 'tint', icon: Sparkles, label: 'Fırsat' },
-  success: { tone: 'positive', icon: CircleCheck, label: 'Güçlü yön' },
-};
 
 const StatTile = ({ label, value, detail, children, icon, color }) => (
   <Card className="rise px-5 py-4">
@@ -704,13 +693,5 @@ export const ActionsSection = ({ actions, source, onToggle }) => {
     </div>
   );
 };
-
-export const NAV_ITEMS = [
-  { value: 'overview', label: 'Genel bakış' },
-  { value: 'reviews', label: 'Yorumlar' },
-  { value: 'feedback', label: 'QR geri bildirimi' },
-  { value: 'competitors', label: 'Rakipler' },
-  { value: 'actions', label: 'Yapılacaklar' },
-];
 
 export { ListChecks, MessageSquareText, Trophy };

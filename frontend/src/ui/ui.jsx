@@ -1,7 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-
-// Küçük yardımcı: koşullu sınıf birleştirme
-export const cx = (...parts) => parts.filter(Boolean).join(' ');
+import { cx } from './cx';
 
 export const Card = ({ className, children, as: Tag = 'section', ...rest }) => (
   <Tag className={cx('card', className)} {...rest}>
