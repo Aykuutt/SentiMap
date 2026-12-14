@@ -1,5 +1,6 @@
 import { MapView } from '../../../ui/MapView';
-import { cx } from '../../../ui/ui';
+import {  } from '../../../ui/ui';
+import { cx } from '../../../ui/cx';
 
 /** Gezi rotası: duraklar numaralı işaretlerle ve sırayla bağlanan çizgiyle OpenStreetMap üzerinde. */
 export const RouteMap = ({ stops, activeStep, onSelectStep, className }) => {

@@ -5,7 +5,7 @@ import { Button, Card, CardHeader, EmptyState, Skeleton, Stars } from '../../ui/
 
 const nf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-export const feedbackUrl = (code) => `${window.location.origin}/geri-bildirim/${code}`;
+const feedbackUrl = (code) => `${window.location.origin}/geri-bildirim/${code}`;
 
 /**
  * QR geri bildirim bölümü: işletmenin QR kodu, bağlantısı ve gelen yorumlar.

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { cx } from './ui';
+import { cx } from './cx';
 
 /*
  * OpenStreetMap haritası (Leaflet). Anahtar ve ücret gerektirmez.

@@ -3,7 +3,8 @@ import {
   ArrowRight, BellRing, CalendarDays, Check, MessageCircle, ChartNoAxesColumn, ChevronDown, ClipboardList, Coffee, FileText, LayoutGrid,
   ListChecks, Mail, MessageSquareReply, MessageSquareText, QrCode, Route, Sparkles, Store, Trophy, UtensilsCrossed,
 } from 'lucide-react';
-import { Badge, Button, IconTile, SegmentedControl, Stars, cx } from '../../ui/ui';
+import { Badge, Button, IconTile, SegmentedControl, Stars } from '../../ui/ui';
+import { cx } from '../../ui/cx';
 import { Logo } from '../../ui/Brand';
 import { ThemeSwitch } from '../../ui/ThemeSwitch';
 import { LEGAL_PAGES } from '../legal/legalContent';
@@ -233,7 +234,7 @@ const Preview = ({ active }) => {
 /* İçerik                                                               */
 /* ------------------------------------------------------------------ */
 const STEPS = [
-  { icon: Store, title: 'İşletmenizi bulun', text: 'Google’da işletmenizi arayın. Puanınız, adresiniz ve rakipleriniz kendiliğinden gelir.' },
+  { icon: Store, title: 'İşletmenizi ekleyin', text: 'İşletme adınızı ve kategorinizi girerek saniyeler içinde panelinizi açın.' },
   { icon: QrCode, title: 'Yorumları toplayın', text: 'Mevcut yorumlarınızı ekleyin, masalara QR kodunuzu koyun.' },
   { icon: Sparkles, title: 'Her hafta harekete geçin', text: 'Haftalık özetle neyin değiştiğini görün, yanıtları asistana yazdırın.' },
 ];
@@ -283,7 +284,7 @@ const FAQ = [
   },
   {
     q: 'Google yorumlarım otomatik gelir mi?',
-    a: 'İşletmenizin Google puanı, adresi ve rakipleri şu an otomatik geliyor. Yorumların tamamını otomatik almak için Google hesabı bağlantısı üzerinde çalışıyoruz; o zamana kadar yorumlarınızı yapıştırabilir ya da QR kodla toplayabilirsiniz.',
+    a: 'Şu an yorumlarınızı kopyala-yapıştır ile ekleyebilir ya da masalara koyacağınız QR kodla doğrudan müşterilerinizden toplayabilirsiniz. Google hesabı bağlantısı üzerinde çalışıyoruz.',
   },
   { q: 'Müşterilerimin bir uygulama indirmesi gerekir mi?', a: 'Hayır. QR kodu okutan müşteri, tarayıcıda açılan kısa bir formla puan ve yorum bırakır.' },
   { q: 'Yapay zekânın yazdığı yanıtlar kendiliğinden yayınlanır mı?', a: 'Hayır. Asistan yalnızca taslak hazırlar. Siz okuyup düzenledikten sonra kopyalayıp kullanırsınız.' },

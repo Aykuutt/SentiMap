@@ -4,6 +4,17 @@ import { api } from './api';
 
 export const DEMO_BUSINESS = 'Moda Kahve (Demo)';
 
+export const DEMO_COMPETITORS = {
+  status: 'ready',
+  ranking: [
+    { id: 'demo-1', rank: 1, name: 'Kalamış Roastery', rating: 4.8, pros: ['nitelikli kahve', 'sakin ortam'], cons: ['fiyatlar yüksek'] },
+    { id: 'demo-2', rank: 2, name: DEMO_BUSINESS, rating: 4.6, is_target: true, pros: ['taze kruvasan', 'güler yüzlü ekip'], cons: ['hafta sonu kalabalık', 'priz sayısı'] },
+    { id: 'demo-3', rank: 3, name: 'Moda Fırın & Kafe', rating: 4.4, pros: ['kahvaltı tabağı', 'bahçe'], cons: ['servis yavaş'] },
+    { id: 'demo-4', rank: 4, name: 'Bahariye Espresso Bar', rating: 4.2, pros: ['hızlı servis', 'merkezi konum'], cons: ['oturma alanı dar'] },
+  ],
+  summary: 'Örnek veri: Bölgenizdeki 4 kafe arasında 2. sıradasınız. Kruvasan ve ekip ilgisi öne çıkarken, hafta sonu yoğunluğu ve priz sayısı iyileştirme alanı olarak görünüyor.',
+};
+
 const DEMO_REVIEWS = [
   ['Ayşe', 5, 'Kahveler çok taze ve lezzetli, çalışanlar güler yüzlü. Kesinlikle tekrar geleceğiz.', '2 hafta önce'],
   ['Burak', 5, 'Mekan ferah ve temiz, fiyatlar da gayet uygun. Tavsiye ederim.', '2 hafta önce'],

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown, Check, Clock, Copy, GraduationCap, Info, Plus, Share2, TicketCheck, TramFront, Trash2, Utensils,
 } from 'lucide-react';
-import { Badge, Button, Card, IconTile, Sheet, TextField, cx } from '../../../ui/ui';
+import { Badge, Button, Card, IconTile, Sheet, TextField } from '../../../ui/ui';
+import { cx } from '../../../ui/cx';
 import { INTERESTS, categoryStyle } from './data';
 
 const Meta = ({ icon: Icon, children }) =>

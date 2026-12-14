@@ -1,31 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../services/api';
 import {
-  ArrowRight, Check, CircleAlert, CircleCheck, CircleMinus, Frown, KeyRound, ListChecks,
+  ArrowRight, Check, Frown, KeyRound, ListChecks,
   MessageSquareText, Smile, Star, Sparkles, Trophy, TriangleAlert, ConciergeBell, Sofa, SprayCan, UtensilsCrossed, Wallet, LayoutList, Reply, Copy, RotateCw, Search,
 } from 'lucide-react';
-import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Sheet, Skeleton, Stars, TextField, cx } from '../../ui/ui';
-import { DataTable, HBarList, POLARITY, SentimentSplitBar } from '../../ui/charts';
+import { Badge, Button, Card, CardHeader, EmptyState, HeroCard, IconTile, SegmentedControl, Sheet, Skeleton, Stars, TextField } from '../../ui/ui';
+import { cx } from '../../ui/cx';
+import { DataTable, HBarList, SentimentSplitBar } from '../../ui/charts';
+import { POLARITY } from '../../ui/polarity';
+import { PRIORITY, sentimentVerdict } from './sectionMeta';
 
 const nf = new Intl.NumberFormat('tr-TR');
 const rf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // Duygu sonucuna göre başlık kartının ışık renkleri
 const HERO_COLORS = { positive: ['green', 'teal'], neutral: ['orange', 'yellow'], negative: ['red', 'pink'] };
-
-export const sentimentVerdict = (label) => {
-  if (label === 'positive') return { tone: 'positive', icon: CircleCheck, text: 'Ağırlıklı olumlu' };
-  if (label === 'negative') return { tone: 'negative', icon: CircleAlert, text: 'Ağırlıklı olumsuz' };
-  return { tone: 'caution', icon: CircleMinus, text: 'Karışık' };
-};
-
-// Öneri tipi -> öncelik etiketi (renk + ikon + metin birlikte)
-export const PRIORITY = {
-  danger: { tone: 'negative', icon: CircleAlert, label: 'Öncelikli' },
-  warning: { tone: 'caution', icon: TriangleAlert, label: 'Önemli' },
-  info: { tone: 'tint', icon: Sparkles, label: 'Fırsat' },
-  success: { tone: 'positive', icon: CircleCheck, label: 'Güçlü yön' },
-};
 
 const StatTile = ({ label, value, detail, children, icon, color }) => (
   <Card className="rise px-5 py-4">
@@ -506,8 +495,13 @@ export const ReviewsSection = ({ analysis, businessName, initialFilter = 'all' }
 /* ------------------------------------------------------------------ */
 /* RAKİPLER                                                            */
 /* ------------------------------------------------------------------ */
+import { DEMO_BUSINESS, DEMO_COMPETITORS } from '../../services/demo';
+
 export const CompetitorsSection = ({ business, competitor, onRetry }) => {
-  if (business.source !== 'google') {
+  const isDemo = business.name === DEMO_BUSINESS;
+  const activeCompetitor = isDemo ? DEMO_COMPETITORS : competitor;
+
+  if (!isDemo && business.source !== 'google') {
     return (
       <Card>
         <EmptyState icon={Trophy} color="orange" title="Rakipler için Google hesabı bağlantısı gerekiyor">
@@ -518,7 +512,7 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
     );
   }
 
-  if (competitor.status === 'loading' || competitor.status === 'idle') {
+  if (activeCompetitor.status === 'loading' || activeCompetitor.status === 'idle') {
     return (
       <Card className="p-5">
         <p className="mb-4 text-[13px] text-label-2">Yakındaki rakipler bulunuyor ve yorumları inceleniyor…</p>
@@ -535,16 +529,16 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
     );
   }
 
-  if (competitor.status !== 'ready' || !competitor.ranking?.length) {
+  if (activeCompetitor.status !== 'ready' || !activeCompetitor.ranking?.length) {
     return (
       <Card>
         <EmptyState
           icon={KeyRound}
           color="gray"
-          title={competitor.status === 'error' ? 'Rakipler şu an yüklenemiyor' : 'Yakında rakip bulunamadı'}
+          title={activeCompetitor.status === 'error' ? 'Rakipler şu an yüklenemiyor' : 'Yakında rakip bulunamadı'}
           action={onRetry && <Button variant="secondary" onClick={onRetry}>Tekrar deneyin</Button>}
         >
-          {competitor.status === 'error'
+          {activeCompetitor.status === 'error'
             ? 'Birkaç dakika sonra tekrar deneyin.'
             : 'Çevrenizde karşılaştırılacak benzer bir işletme bulunamadı.'}
         </EmptyState>
@@ -552,7 +546,7 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
     );
   }
 
-  const ranking = competitor.ranking;
+  const ranking = activeCompetitor.ranking;
   const me = ranking.find((c) => c.is_target);
 
   return (
@@ -568,7 +562,13 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
       </div>
 
       <Card>
-        <CardHeader icon={Trophy} color="orange" title="Bölge sıralaması" subtitle="Yakındaki benzer işletmeler, Google puanına göre" />
+        <CardHeader
+          icon={Trophy}
+          color="orange"
+          title="Bölge sıralaması"
+          subtitle="Yakındaki benzer işletmeler, Google puanına göre"
+          right={isDemo && <Badge tone="neutral">Örnek veri</Badge>}
+        />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-[14px]">
             <thead>
@@ -601,15 +601,15 @@ export const CompetitorsSection = ({ business, competitor, onRetry }) => {
         </div>
       </Card>
 
-      {competitor.summary && (
+      {activeCompetitor.summary && (
         <Card>
           <CardHeader
             icon={Sparkles}
             color="purple"
             title="Bölge değerlendirmesi"
-            subtitle={competitor.source === 'gemini' ? 'Yapay zekâ ile yorumlardan çıkarıldı' : 'Puanlar ve yorumlardaki ifadelerden otomatik çıkarıldı'}
+            subtitle={activeCompetitor.source === 'gemini' ? 'Yapay zekâ ile yorumlardan çıkarıldı' : 'Puanlar ve yorumlardaki ifadelerden otomatik çıkarıldı'}
           />
-          <p className="max-w-[72ch] whitespace-pre-wrap px-5 pb-5 text-[14px] leading-relaxed text-label">{competitor.summary}</p>
+          <p className="max-w-[72ch] whitespace-pre-wrap px-5 pb-5 text-[14px] leading-relaxed text-label">{activeCompetitor.summary}</p>
         </Card>
       )}
     </div>
@@ -693,13 +693,5 @@ export const ActionsSection = ({ actions, source, onToggle }) => {
     </div>
   );
 };
-
-export const NAV_ITEMS = [
-  { value: 'overview', label: 'Genel bakış' },
-  { value: 'reviews', label: 'Yorumlar' },
-  { value: 'feedback', label: 'QR geri bildirimi' },
-  { value: 'competitors', label: 'Rakipler' },
-  { value: 'actions', label: 'Yapılacaklar' },
-];
 
 export { ListChecks, MessageSquareText, Trophy };

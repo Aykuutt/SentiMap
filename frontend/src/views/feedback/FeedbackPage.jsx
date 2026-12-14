@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Check, Lock, MessageSquareHeart, SearchX } from 'lucide-react';
 import { api } from '../../services/api';
-import { Button, Card, EmptyState, IconTile, Skeleton, TextField, cx } from '../../ui/ui';
+import { Button, Card, EmptyState, IconTile, Skeleton, TextField } from '../../ui/ui';
+import { cx } from '../../ui/cx';
 
 const LABELS = ['', 'Çok kötü', 'Kötü', 'İdare eder', 'İyi', 'Harika'];
 

@@ -2,8 +2,7 @@
 # Her pull request açıldığında/güncellendiğinde ve main dalına her birleşmede
 # backend testlerini ve frontend derlemesini paralel olarak çalıştırır.
 # Not: API anahtarı veya secret gerekmez; testler .env olmadan da geçer.
-# Not: ESLint (npm run lint) şimdilik bilerek eklenmedi (mevcut lint hataları
-# sonraki haftada temizlendikten sonra eklenecek).
+# Frontend işi derlemeden önce ESLint (npm run lint) kontrolü de yapar.
 
 name: CI
 
@@ -61,6 +60,11 @@ jobs:
       - name: Frontend bağımlılıklarını kur
         working-directory: frontend
         run: npm ci
+
+      # Kod kurallarını (ESLint) kontrol et; hata varsa iş kırmızı olur
+      - name: Lint (ESLint)
+        working-directory: frontend
+        run: npm run lint
 
       # Üretim derlemesinin hatasız tamamlandığını doğrula
       - name: Frontend'i derle
