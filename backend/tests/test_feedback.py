@@ -14,9 +14,9 @@ class FeedbackApiTests(unittest.TestCase):
         self.addCleanup(env.stop)
         from app import create_app  # DATABASE_URL ayarlandıktan sonra
 
-        from app.services.rate_limit import feedback_limiter
+        from app.services.rate_limit import reset_all
 
-        feedback_limiter.reset()  # sayaçlar bellekte; testler birbirini etkilemesin
+        reset_all()  # sayaçlar bellekte; testler birbirini etkilemesin
         self.client = create_app().test_client()
         r = self.client.post('/api/feedback/pages', json={'name': 'Moda Kahve', 'category': 'Kafe'})
         self.assertEqual(r.status_code, 201)
@@ -86,8 +86,8 @@ class FeedbackRateLimitTests(unittest.TestCase):
         clock = mock.patch.object(rate_limit.feedback_limiter, '_clock', lambda: self.now)
         clock.start()
         self.addCleanup(clock.stop)
-        rate_limit.feedback_limiter.reset()
-        self.addCleanup(rate_limit.feedback_limiter.reset)
+        rate_limit.reset_all()
+        self.addCleanup(rate_limit.reset_all)
 
         self.client = create_app().test_client()
         self.page = self.client.post('/api/feedback/pages', json={'name': 'Moda Kahve'}).get_json()

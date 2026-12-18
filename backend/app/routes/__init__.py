@@ -6,6 +6,7 @@ from app.services.competitor_analyzer import generate_ranking_report
 from app.services.travel_planner import generate_plan
 from app.services import ai_client, places_client
 from app.services.reply_assistant import draft_reply
+from app.services.rate_limit import rate_limited
 from app.services.sentiment import analyze_text, aspect_scores, sentiment_terms, tokenize, word_polarity
 
 
@@ -157,6 +158,7 @@ def extract_keywords(reviews_text_list):
     return keywords
 
 @api_bp.route('/analyze', methods=['POST'])
+@rate_limited('ai')
 def analyze_reviews():
     """
     Google Places'tan çekilen gerçek yorumları anlık olarak analiz eden REST API.
@@ -322,6 +324,7 @@ def get_business_analysis(business_id):
     return jsonify(mock_response), 200
 
 @api_bp.route('/analyze-competitors', methods=['POST'])
+@rate_limited('ai')
 def analyze_competitors_route():
     """
     Rakipleri bulur, yorumlarını çeker, Gemini ile analiz eder ve sıralama yapar.
@@ -352,6 +355,7 @@ def analyze_competitors_route():
 
 
 @api_bp.route('/travel/plan', methods=['POST'])
+@rate_limited('ai')
 def travel_plan_route():
     """
     GezginAsistan: tercihlere göre gezi planı üretir veya mevcut planı sohbet mesajıyla düzenler.
@@ -398,6 +402,7 @@ def _float_arg(name):
 
 
 @api_bp.route('/places/search', methods=['GET'])
+@rate_limited('places')
 def places_search():
     query = (request.args.get('q') or '').strip()
     if len(query) < 2:
@@ -409,6 +414,7 @@ def places_search():
 
 
 @api_bp.route('/places/nearby', methods=['GET'])
+@rate_limited('places')
 def places_nearby():
     lat, lng = _float_arg('lat'), _float_arg('lng')
     if lat is None or lng is None:
@@ -421,6 +427,7 @@ def places_nearby():
 
 
 @api_bp.route('/places/photo', methods=['GET'])
+@rate_limited('places')
 def places_photo():
     """Fotoğrafa yönlendirir; Google anahtarı tarayıcıya hiç gitmez."""
     try:
@@ -433,6 +440,7 @@ def places_photo():
 
 
 @api_bp.route('/places/<place_id>', methods=['GET'])
+@rate_limited('places')
 def places_details(place_id):
     try:
         return jsonify(places_client.details(place_id)), 200
@@ -441,6 +449,7 @@ def places_details(place_id):
 
 
 @api_bp.route('/reviews/reply', methods=['POST'])
+@rate_limited('ai')
 def review_reply():
     """Bir müşteri yorumu için yanıt taslağı. Gövde: {review: {text, rating, author_name}, business_name, tone}"""
     data = request.json or {}
