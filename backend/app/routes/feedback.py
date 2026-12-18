@@ -14,17 +14,10 @@ from flask import jsonify, request
 from app.models import db
 from app.models.feedback import Feedback, FeedbackPage
 from app.routes import api_bp
-from app.services.rate_limit import RATE_LIMIT_MESSAGE, feedback_limiter
+from app.services.rate_limit import RATE_LIMIT_MESSAGE, client_ip, feedback_limiter, rate_limited
 
 MAX_TEXT = 1000
 MAX_NAME = 60
-
-
-def _client_ip():
-    # Cloud Run gibi bir vekil sunucunun arkasında remote_addr vekilin adresidir; gerçek istemci
-    # X-Forwarded-For'un ilk değeridir. Bu başlık taklit edilebilir, ama o durumda da sayfa başı sınır korur.
-    forwarded = request.headers.get('X-Forwarded-For', '')
-    return forwarded.split(',')[0].strip() or request.remote_addr or 'bilinmiyor'
 
 
 def _page_or_404(code):
@@ -35,6 +28,7 @@ def _page_or_404(code):
 
 
 @api_bp.route('/feedback/pages', methods=['POST'])
+@rate_limited('qr_page')
 def feedback_create_page():
     data = request.json or {}
     name = (data.get('name') or '').strip()[:150]
@@ -66,6 +60,7 @@ DEMO_FEEDBACK = [
 
 
 @api_bp.route('/feedback/demo-page', methods=['POST'])
+@rate_limited('qr_page')
 def feedback_demo_page():
     from datetime import datetime, timedelta
 
@@ -117,7 +112,7 @@ def feedback_submit(code):
     author = (data.get('author_name') or '').strip()[:MAX_NAME] or None
 
     # Hız sınırı: yalnızca geçerli gönderimler sayılır; IP yalnızca bellekteki sayaçta anahtar olur, kaydedilmez
-    if not feedback_limiter.hit(page.public_code, _client_ip()):
+    if not feedback_limiter.hit(page.public_code, client_ip()):
         return jsonify({'status': 'error', 'message': RATE_LIMIT_MESSAGE}), 429
 
     db.session.add(Feedback(page_id=page.id, rating=rating, text=text, author_name=author))
