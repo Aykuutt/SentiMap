@@ -33,7 +33,7 @@ QR koduyla yorum bırakan müşterinin puanı, yorumu ve adı kendi tarayıcıs�
 
 ## Diğer siteler
 
-Yazı tipi Google Fonts'tan, haritalar OpenStreetMap'ten yüklenir. Bu sırada tarayıcınız onlara doğrudan bağlanır ve IP adresinizi görebilirler.
+Yazı tipi Google Fonts'tan, işletme fotoğrafları Google'dan, haritalar OpenStreetMap'ten yüklenir. Bu sırada tarayıcınız onlara doğrudan bağlanır ve IP adresinizi görebilirler.
 
 ---
 

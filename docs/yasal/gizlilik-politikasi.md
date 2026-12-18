@@ -48,6 +48,7 @@ Kart bilgisi veya cihazınızın konum bilgisini istemiyoruz. Tarayıcınızda t
 | **Google Haritalar (Places)** | Arama metni, işletmenin kayıt numarası, konum | İşletme aradığınızda, Google'a kayıtlı işletmenizin panelini açtığınızda, rakiplere veya mekânlara baktığınızda |
 | **Google Gemini (yapay zekâ)** | İşletme adı, yorum metinleri, puanlar; yanıt taslağında müşterinin adı; gezi planında tercihleriniz ve yazdığınız mesajlar | Yorumlar incelenirken, yanıt taslağı veya gezi planı istediğinizde |
 | **Google Fonts** | IP adresiniz ve tarayıcı bilginiz | Sayfanın yazı tipi yüklenirken |
+| **Google (işletme ve mekân fotoğrafları)** | IP adresiniz ve tarayıcı bilginiz | Google'dan gelen bir fotoğraf gösterildiğinde |
 | **OpenStreetMap** | IP adresiniz, tarayıcı bilginiz ve baktığınız harita bölgesi | Harita açıldığında |
 | **WhatsApp** | Paylaştığınız metin | Yalnızca WhatsApp düğmesine bastığınızda |
 

@@ -36,6 +36,7 @@ Siteye yazdığınız veya yapıştırdığınız bilgilerden, elektronik ortamd
 | [Sunucu sağlayıcısı] | Sunucuda saklanan ve işlenen veriler | Sitenin çalışması |
 | Google (Haritalar / Places) | Arama metni, işletmenin kayıt numarası ve konumu | İşletme bilgisi, yorumlar ve rakip sıralaması |
 | Google (Gemini yapay zekâ) | İşletme adı, yorum metinleri ve puanlar; yanıt taslağı istediğinizde müşterinin adı | Öneri ve yanıt taslağı hazırlamak |
+| Google (yazı tipi ve işletme fotoğrafı) | IP adresiniz ve tarayıcı bilginiz | Tarayıcınız yazı tipini ve fotoğrafları doğrudan Google'dan yükler |
 
 Google'ın sunucuları yurt dışında olabilir. Yurt dışına aktarım KVKK'nın 9. maddesine göre yapılır: [uygulanacak güvence, ör. standart sözleşme].
 
@@ -67,6 +68,7 @@ QR koduyla açılan formu doldurmanızla, elektronik ortamda ve otomatik yolla.
 - **Yorum bıraktığınız işletmeye.** Yorumunuz Mekanly'de herkese açık yayınlanmaz.
 - **[Sunucu sağlayıcısına]**, saklanması için.
 - **Google'a (Gemini yapay zekâ)**, işletmeye öneri ve yanıt taslağı hazırlamak için: yorum metniniz ve puanınız; işletme size yanıt hazırlatırsa yazdığınız ad da.
+- **Google'a (yazı tipi)**: form açılırken tarayıcınız yazı tipini doğrudan Google'dan yükler; bu sırada IP adresiniz ve tarayıcı bilginiz Google'a iletilir.
 
 Google'ın sunucuları yurt dışında olabilir. Yurt dışına aktarım KVKK'nın 9. maddesine göre yapılır: [uygulanacak güvence, ör. standart sözleşme].
 
@@ -98,6 +100,7 @@ Başvurunuz en geç **30 gün** içinde, kural olarak ücretsiz sonuçlandırıl
 - **Hukuki sebepler de öneridir**, hukukçu onaylamalı.
 - **Yapıştırılan yorumların sahipleri** bu metni görmüyor. Veri kişinin kendisinden alınmadığında da aydınlatma gerekiyor (Aydınlatma Tebliği m. 6). Bunun nasıl yapılacağı **doğrulanamadı**, hukukçuya sorulmalı.
 - **E-postayla başvuru:** Başvuru Tebliği, sıradan e-postayı yalnızca daha önce bildirilmiş ve sistemde kayıtlı adres için sayıyor (m. 5). QR müşterisinin e-postası bizde yok; bu yüzden yazılı başvuru yolu da yazıldı.
+- **Yazı tipi satırları**, yazı tipi kendi sunucumuzdan verilirse çıkarılabilir. QR formunu dolduran müşterinin IP adresi Google'a gitmemiş olur; en temiz çözüm bu. Bu aktarımın hukuki sebebi de hukukçuya sorulmalı.
 - **Gemini satırları** canlıda Gemini kapalı tutulursa çıkarılmalı.
 - **Gezgin paneli** bu metinde yok, çünkü görev iki bölüm istiyordu. Gezginlerin verisi [gizlilik politikasında](gizlilik-politikasi.md) anlatılıyor. Panel canlıya çıkacaksa buraya üçüncü bölüm eklenmeli.
 
