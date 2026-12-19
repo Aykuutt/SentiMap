@@ -126,7 +126,7 @@ export const FeedbackPage = ({ code }) => {
               {status === 'sending' ? 'Gönderiliyor…' : 'Gönderin'}
             </Button>
             <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-label-3">
-              <Lock size={12} aria-hidden="true" /> Yorumunuz yalnızca işletmeyle paylaşılır, herkese açık yayınlanmaz.
+              <Lock size={12} aria-hidden="true" /> Yorumunuz işletmeye iletilir, herkese açık yayınlanmaz.
             </p>
             <p className="-mt-4 text-center text-[12px] text-label-3">
               Bilgilerinizin nasıl işlendiği:{' '}
