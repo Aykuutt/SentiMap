@@ -16,7 +16,7 @@ import { LEGAL_PAGES, legalPageFor } from './views/legal/legalContent';
 // QR kod bağlantısı: /geri-bildirim/<kod> -> giriş gerektirmeyen müşteri formu
 const FEEDBACK_CODE = window.location.pathname.match(/^\/geri-bildirim\/([A-Za-z0-9_-]{6,32})\/?$/)?.[1] || null;
 const hashMode = () => ({ '#giris': 'login', '#basla': 'signup' })[window.location.hash] || null;
-// Yasal sayfalar: #gizlilik, #kvkk, #kosullar (giriş yapılmış olsun ya da olmasın açılır)
+// Yasal sayfalar: #gizlilik, #kvkk, #kosullar, #yerel-depolama (giriş yapılmış olsun ya da olmasın açılır)
 const hashLegal = () => legalPageFor(window.location.hash);
 
 export const App = () => {

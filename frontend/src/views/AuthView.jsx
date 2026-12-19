@@ -32,7 +32,7 @@ const CustomerForm = ({ onAuthSuccess }) => {
       <TextField id="customer-name" label="Adınız" placeholder="Örn. Dilara" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" required />
       <TextField id="customer-email" label="E-posta (isteğe bağlı)" type="email" placeholder="ornek@eposta.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
       <Button variant="primary" type="submit" className="w-full" disabled={!name.trim()}>Devam edin</Button>
-      <p className="text-center text-[12px] leading-relaxed text-label-3">Demo sürüm: şifre gerekmez, bilgileriniz yalnızca bu cihazda saklanır.</p>
+      <p className="text-center text-[12px] leading-relaxed text-label-3">Demo sürüm: şifre gerekmez. Adınız ve e-postanız yalnızca bu cihazda saklanır. Gezi tercihleriniz ve mesajlarınız, plan hazırlanırken sunucumuza ve Google’ın yapay zekâ hizmetine gönderilebilir.</p>
     </form>
   );
 };
