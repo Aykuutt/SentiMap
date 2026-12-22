@@ -290,7 +290,7 @@ const FAQ = [
   { q: 'Yapay zekânın yazdığı yanıtlar kendiliğinden yayınlanır mı?', a: 'Hayır. Asistan yalnızca taslak hazırlar. Siz okuyup düzenledikten sonra kopyalayıp kullanırsınız.' },
   {
     q: 'Verilerim nerede saklanıyor?',
-    a: 'QR geri bildirimleri Mekanly sunucusunda, işletmenize özel bir anahtarla saklanır ve yalnızca siz görebilirsiniz. Elle eklediğiniz yorumlar şimdilik yalnızca kullandığınız tarayıcıda tutulur.',
+    a: 'QR geri bildirimleri Mekanly sunucusunda saklanır; panelden okumak için işletmenize özel gizli bir anahtar gerekir. Elle eklediğiniz yorumlar kullandığınız tarayıcıda saklanır; incelenmek üzere sunucumuza gönderilir ama veritabanımıza kaydedilmez. Yorumları incelerken ve yanıt taslağı hazırlarken Google’ın yapay zekâ hizmetinden de yararlanabiliriz. Ayrıntılar, sayfanın altındaki gizlilik politikasında.',
   },
 ];
 
