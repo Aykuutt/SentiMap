@@ -54,7 +54,9 @@ class UygulamaTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         from app import create_app
+        from app.services.rate_limit import reset_all
 
+        reset_all()  # hız sınırı sayaçları bellekte; testler birbirini etkilemesin
         return create_app().test_client()
 
     def test_guvenlik_basliklari_her_yanitta(self):
